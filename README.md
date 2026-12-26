@@ -1,3 +1,5 @@
+<img width="1920" height="1080" alt="supply_chain_cover" src="https://github.com/user-attachments/assets/a92cbd51-ae9e-42e3-80ca-707c2ad4d6d6" />
+
 # 📦 Supply Chain Analytics Dashboard (Power BI PBIP + Interactive Web App)
 
 An end-to-end **Supply Chain Business Intelligence** solution analyzing **100 SKUs, 5 Suppliers, and 5 Cities** across Revenue, Profitability, Cost Structure, Lead Times, Inventory Coverage, and Quality Control — built in **Power BI (PBIP)** with **34 business-driven DAX measures** and mirrored as a **standalone interactive HTML dashboard**.
