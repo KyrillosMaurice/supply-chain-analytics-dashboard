@@ -63,4 +63,4 @@ An end-to-end **Supply Chain Business Intelligence** solution analyzing **100 SK
 ## 👤 Author
 
 **Kyrillos Maurice** — Supply Chain BI Analyst  
-🔗 [LinkedIn](https://www.linkedin.com/in/YOUR_LINKEDIN/) • 💻 [GitHub](https://github.com/YOUR_USERNAME)
+🔗 [LinkedIn](https://www.linkedin.com/in/kyrillos-maurice/) • 💻 [GitHub](https://github.com/KyrillosMaurice)
