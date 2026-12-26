@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kyrillos Maurice | Supply Chain Analytics Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --navy: #0F294A;
+      --navy-light: #173B69;
+      --blue: #2563EB;
+      --teal: #0D9488;
+      --amber: #D97706;
+      --red: #DC2626;
+      --green: #047857;
+      --bg: #F4F7FB;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+      --sidebar-w: 260px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      background: linear-gradient(180deg, #0F294A 0%, #0F294A 58%, #143A6B 100%);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 20px 14px 16px;
+      z-index: 20;
+      overflow: hidden;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 6px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 14px;
+    }
+    .km-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563EB, #0D9488);
+      border: 2px solid #93C5FD;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .brand-info h1 { font-size: 15px; font-weight: 700; color: #fff; line-height: 1.2; }
+    .brand-info p { font-size: 11px; color: #93C5FD; margin-top: 2px; }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      z-index: 2;
+    }
+    .nav-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #E2E8F0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .nav-btn[aria-current="page"] {
+      background: #FFFFFF;
+      color: var(--navy);
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    /* Seamless Gradient Sidebar Artwork */
+    .sidebar-art {
+      position: relative;
+      margin-top: auto;
+      padding-top: 12px;
+      text-align: center;
+    }
+    .sidebar-art svg {
+      width: 100%;
+      height: 175px;
+      display: block;
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.95) 35%, black 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.95) 35%, black 100%);
+    }
+    .sidebar-footer {
+      font-size: 11px;
+      color: #93C5FD;
+      text-align: center;
+      padding-top: 6px;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 20px 26px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    /* Top Header & Slicers */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .page-title h2 { font-size: 24px; font-weight: 700; color: var(--navy); }
+    .page-title p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .slicers {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .slicer-box {
+      background: var(--card);
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 5px 10px;
+      display: flex;
+      flex-direction: column;
+      min-width: 140px;
+    }
+    .slicer-box label { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .slicer-box select {
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      padding-top: 2px;
+      cursor: pointer;
+    }
+    .btn-reset {
+      background: var(--card);
+      border: 1px solid #CBD5E1;
+      color: var(--navy);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-reset:hover { background: #EFF6FF; border-color: var(--blue); color: var(--blue); }
+
+    /* Pages */
+    .page { display: none; flex-direction: column; gap: 18px; }
+    .page.active { display: flex; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .kpi-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 14px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-title { font-size: 13px; font-weight: 700; color: var(--navy); }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .kpi-val { font-size: 26px; font-weight: 700; margin-top: 10px; color: var(--navy); }
+    .kpi-val.sm { font-size: 19px; }
+
+    /* Charts & Cards */
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+    }
+    .row-2-eq {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .row-2-tbl {
+      display: grid;
+      grid-template-columns: 1fr 1.65fr;
+      gap: 18px;
+    }
+    .row-2-pareto {
+      display: grid;
+      grid-template-columns: 2.15fr 1fr;
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .card-head h3 { font-size: 14.5px; font-weight: 700; color: var(--navy); }
+    .card-head p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .chart-wrap { position: relative; height: 290px; width: 100%; }
+
+    /* Bookmark & Drillthrough Buttons */
+    .pill-group { display: flex; gap: 6px; flex-shrink: 0; }
+    .pill-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #334155;
+    }
+    .pill-btn.active { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+    .dt-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: #CBD5E1;
+      cursor: not-allowed;
+      transition: all 0.15s ease;
+    }
+    .dt-btn.ready { background: var(--blue); cursor: pointer; }
+    .dt-btn.ready:hover { background: #1D4ED8; }
+
+    /* Tables (Modern Web Guidance) */
+    .table-wrapper {
+      overflow: auto;
+      max-height: 310px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      container-type: inline-size;
+    }
+    .table-wrapper.tall { max-height: 680px; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #F8FAFC;
+      color: #334155;
+      font-weight: 700;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      padding: 0;
+      z-index: 2;
+      white-space: nowrap;
+    }
+    thead th button {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 9px 10px;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    thead th[aria-sort="ascending"] button::after { content: " ▲"; font-size: 10px; color: var(--blue); }
+    thead th[aria-sort="descending"] button::after { content: " ▼"; font-size: 10px; color: var(--blue); }
+    tbody td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #F1F5F9;
+      white-space: nowrap;
+    }
+    tbody tr { cursor: pointer; transition: background 0.1s; }
+    tbody tr:hover { background: #EFF6FF; }
+    tbody tr.selected { background: #DBEAFE; font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge.pass { background: #DCFCE7; color: #166534; }
+    .badge.fail { background: #FEE2E2; color: #991B1B; }
+    .badge.pending { background: #FEF3C7; color: #92400E; }
+
+    /* Welcome & Guide Cards */
+    .welcome-banner {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 28px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    }
+    .welcome-banner h3 { font-size: 17px; color: var(--navy); margin-bottom: 6px; }
+    .welcome-banner p { font-size: 13px; color: #334155; }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .guide-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    }
+    .guide-card h4 { font-size: 17px; color: var(--navy); }
+    .guide-role { font-size: 12px; font-weight: 700; color: var(--blue); }
+    .guide-desc { font-size: 13px; color: #475569; line-height: 1.5; }
+    .guide-btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.12s ease, opacity 0.15s;
+    }
+    .guide-btn:hover { transform: translateY(-1px); opacity: 0.94; }
+
+    /* Actionable Report Page */
+    .report-layout {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .findings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .finding-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    }
+    .finding-card h4 { font-size: 14px; color: var(--navy); font-weight: 700; }
+    .finding-prob { font-size: 12.5px; color: #B91C1C; line-height: 1.45; background: #FEF2F2; padding: 8px 10px; border-radius: 8px; }
+    .finding-sol { font-size: 12.5px; color: #065F46; font-weight: 600; line-height: 1.45; background: #ECFDF5; padding: 8px 10px; border-radius: 8px; }
+
+    /* Floating Hover Report-Page Tooltip */
+    #hover-tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(15, 41, 74, 0.18);
+      padding: 12px 14px;
+      width: 320px;
+      z-index: 9999;
+      display: none;
+    }
+    #hover-tooltip h5 { font-size: 12.5px; color: var(--navy); margin-bottom: 4px; }
+    #hover-tooltip .tt-sub { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    #hover-tooltip canvas { width: 100% !important; height: 150px !important; }
+
+    @media (max-width: 1100px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: relative; }
+      .sidebar-art { display: none; }
+      .nav-list { flex-direction: row; flex-wrap: wrap; }
+      .nav-btn { width: auto; }
+      .kpi-grid, .kpi-grid.cols-4, .guide-grid, .row-2, .row-2-eq, .row-2-tbl, .row-2-pareto, .report-layout, .findings-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div>
+    <div class="brand">
+      <div class="km-badge">KM</div>
+      <div class="brand-info">
+        <h1>Kyrillos Maurice</h1>
+        <p>Supply Chain BI Analyst</p>
+      </div>
+    </div>
+    <nav class="nav-list" aria-label="Dashboard pages">
+      <button class="nav-btn" data-page="welcome" aria-current="page">🏠 Welcome &amp; Guide</button>
+      <button class="nav-btn" data-page="overview">📊 Executive Overview</button>
+      <button class="nav-btn" data-page="sales">📈 Sales &amp; Marketing</button>
+      <button class="nav-btn" data-page="costs">💰 Costs &amp; Profitability</button>
+      <button class="nav-btn" data-page="operations">🚚 Operations &amp; Lead Time</button>
+      <button class="nav-btn" data-page="quality">🛡️ Inventory &amp; Quality</button>
+      <button class="nav-btn" data-page="report">📋 Actionable Report</button>
+    </nav>
+  </div>
+
+  <div class="sidebar-art">
+    <svg viewBox="0 0 230 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="115" cy="95" r="70" fill="rgba(37,99,235,0.18)"/>
+      <circle cx="115" cy="95" r="46" fill="rgba(13,148,136,0.18)"/>
+      <rect x="26" y="96" width="18" height="44" rx="4" fill="#60A5FA"/>
+      <rect x="56" y="76" width="18" height="64" rx="4" fill="#3B82F6"/>
+      <rect x="86" y="56" width="18" height="84" rx="4" fill="#14B8A6"/>
+      <rect x="116" y="42" width="18" height="98" rx="4" fill="#2563EB"/>
+      <rect x="146" y="66" width="18" height="74" rx="4" fill="#38BDF8"/>
+      <rect x="176" y="34" width="18" height="106" rx="4" fill="#FFFFFF" opacity="0.9"/>
+      <polyline points="35,84 65,64 95,46 125,30 155,54 185,22" fill="none" stroke="#93C5FD" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="35" cy="84" r="3.5" fill="#fff"/>
+      <circle cx="125" cy="30" r="3.5" fill="#fff"/>
+      <circle cx="185" cy="22" r="3.5" fill="#fff"/>
+    </svg>
+    <div class="sidebar-footer">100 SKUs • 5 Suppliers • 5 Cities</div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="page-title">
+      <h2 id="hdr-title">Welcome to Supply Chain Analytics</h2>
+      <p id="hdr-sub">Interactive Navigation Guide — Click any card button below to explore</p>
+    </div>
+    <div class="slicers" id="slicers-bar">
+      <div class="slicer-box">
+        <label for="f-cat">Product Type</label>
+        <select id="f-cat"><option value="">All Categories</option></select>
+      </div>
+      <div class="slicer-box">
+        <label for="f-loc">Location</label>
+        <select id="f-loc"><option value="">All Cities</option></select>
+      </div>
+      <div class="slicer-box">
+        <label for="f-sup">Supplier</label>
+        <select id="f-sup"><option value="">All Suppliers</option></select>
+      </div>
+      <div class="slicer-box">
+        <label for="f-insp">Inspection</label>
+        <select id="f-insp"><option value="">All Statuses</option></select>
+      </div>
+      <button class="btn-reset" id="btn-reset">Reset Filters</button>
+    </div>
+  </header>
+
+  <!-- PAGE 1: WELCOME -->
+  <section class="page active" id="page-welcome">
+    <div class="welcome-banner">
+      <h3>Project Scope &amp; Interactive Architecture</h3>
+      <p>100 SKUs • 3 Product Categories • 5 Suppliers • 5 Cities • 34 Business-Driven DAX Measures • Cross-Filtering, Bookmarks, Hover Tooltip Chart &amp; Drill-Through</p>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-card">
+        <div><h4>1. Executive Overview</h4><div class="guide-role">Executive Management &amp; CEOs</div></div>
+        <p class="guide-desc">Tracks Total Revenue, Gross Profit, Profit Margin %, Revenue at Risk, and Primary Bottleneck Stage with Bookmark switching and SKU Drill-through.</p>
+        <button class="guide-btn" style="background:#2563EB" data-goto="overview">📊 Open Executive Overview →</button>
+      </div>
+      <div class="guide-card">
+        <div><h4>2. Sales &amp; Marketing</h4><div class="guide-role">Sales &amp; Marketing Managers</div></div>
+        <p class="guide-desc">Analyzes Units Sold, Avg Price, Total SKUs, Revenue per SKU, and Revenue Share % across Customer Demographics and Categories.</p>
+        <button class="guide-btn" style="background:#0D9488" data-goto="sales">📈 Open Sales &amp; Marketing →</button>
+      </div>
+      <div class="guide-card">
+        <div><h4>3. Costs &amp; Profitability</h4><div class="guide-role">Finance Managers</div></div>
+        <p class="guide-desc">Breaks down Manufacturing, Shipping, and Logistics Costs, Supply Chain ROI %, Cost per Unit Sold, and Supplier Profitability.</p>
+        <button class="guide-btn" style="background:#1E40AF" data-goto="costs">💰 Open Costs &amp; Profitability →</button>
+      </div>
+      <div class="guide-card">
+        <div><h4>4. Operations &amp; Lead Time</h4><div class="guide-role">Supply Chain &amp; Logistics</div></div>
+        <p class="guide-desc">Monitors End-to-End Cycle Time, Order/Supplier/Mfg Lead Times, Production Volume, Transport Modes, Carriers, and Route Efficiency.</p>
+        <button class="guide-btn" style="background:#D97706" data-goto="operations">🚚 Open Operations &amp; Lead Time →</button>
+      </div>
+      <div class="guide-card">
+        <div><h4>5. Inventory &amp; Quality</h4><div class="guide-role">Quality &amp; Inventory Teams</div></div>
+        <p class="guide-desc">Identifies Out-of-Stock &amp; Low-Stock SKUs, Stock Coverage %, Defect Rates, Inspection Pass/Fail/Pending counts, and Pareto 80/20.</p>
+        <button class="guide-btn" style="background:#DC2626" data-goto="quality">🛡️ Open Inventory &amp; Quality →</button>
+      </div>
+      <div class="guide-card">
+        <div><h4>6. Actionable Report</h4><div class="guide-role">Printable Diagnostic Brief</div></div>
+        <p class="guide-desc">Structured Report Page documenting real-world data problems, root causes, quantified solutions, and a prioritized Action Register.</p>
+        <button class="guide-btn" style="background:#0F294A" data-goto="report">📋 Open Actionable Report →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 2: EXECUTIVE OVERVIEW -->
+  <section class="page" id="page-overview">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-title">Total Revenue</div><div class="kpi-sub">All products</div><div class="kpi-val" id="ov-rev">$0</div></div>
+      <div class="kpi-card"><div class="kpi-title">Gross Profit</div><div class="kpi-sub">After SC costs</div><div class="kpi-val" style="color:var(--teal)" id="ov-gp">$0</div></div>
+      <div class="kpi-card"><div class="kpi-title">Profit Margin %</div><div class="kpi-sub">Retained margin</div><div class="kpi-val" style="color:var(--blue)" id="ov-pm">0%</div></div>
+      <div class="kpi-card"><div class="kpi-title">Revenue at Risk</div><div class="kpi-sub">OOS or QC Fail</div><div class="kpi-val" style="color:var(--red)" id="ov-risk">$0</div></div>
+      <div class="kpi-card"><div class="kpi-title">Primary Bottleneck</div><div class="kpi-sub">Slowest stage</div><div class="kpi-val sm" style="color:var(--amber)" id="ov-bot">-</div></div>
+    </div>
+    <div class="row-2">
+      <div class="card">
+        <div class="card-head">
+          <div><h3 class="dyn-title" data-base="Revenue, Cost & Profit by Category">Revenue, Cost &amp; Profit by Category</h3><p>Click a bar to cross-filter • Hover for deep-dive chart</p></div>
+        </div>
+        <div class="chart-wrap"><canvas id="c-ov-cat"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div><h3 class="dyn-title" id="ov-switch-title" data-base="Revenue by Location">Revenue by Location</h3><p>Bookmark toggle: Location vs. Supplier</p></div>
+          <div class="pill-group">
+            <button class="pill-btn active" id="bm-loc">By Location</button>
+            <button class="pill-btn" id="bm-sup">By Supplier</button>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="c-ov-switch"></canvas></div>
+      </div>
+    </div>
+    <div class="row-2-tbl">
+      <div class="card">
+        <div class="card-head"><div><h3 class="dyn-title" data-base="Revenue by Customer Segment">Revenue by Customer Segment</h3><p>Share across demographics</p></div></div>
+        <div class="chart-wrap"><canvas id="c-ov-demo"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div><h3 class="dyn-title" data-base="Top Performing SKUs">Top Performing SKUs</h3><p>Click any SKU row then click Drill-through</p></div>
+          <button class="dt-btn" id="btn-dt" disabled>Select a SKU to Drill Through</button>
+        </div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="Top Performing SKUs">
+          <table id="tbl-ov">
+            <thead><tr>
+              <th data-type="text"><button type="button">SKU</button></th>
+              <th data-type="text"><button type="button">Category</button></th>
+              <th data-type="number"><button type="button">Revenue</button></th>
+              <th data-type="number"><button type="button">Gross Profit</button></th>
+              <th data-type="number"><button type="button">Margin %</button></th>
+              <th data-type="number"><button type="button">Defect %</button></th>
+              <th data-type="text"><button type="button">Inspection</button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 3: SALES & MARKETING -->
+  <section class="page" id="page-sales">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-title">Total Revenue</div><div class="kpi-sub">Generated sales</div><div class="kpi-val" id="sm-rev">$0</div></div>
+      <div class="kpi-card"><div class="kpi-title">Total Units Sold</div><div class="kpi-sub">Volume dispatched</div><div class="kpi-val" style="color:var(--blue)" id="sm-units">0</div></div>
+      <div class="kpi-card"><div class="kpi-title">Avg Product Price</div><div class="kpi-sub">Mean unit price</div><div class="kpi-val" style="color:var(--teal)" id="sm-price">$0</div></div>
+      <div class="kpi-card"><div class="kpi-title">Total Active SKUs</div><div class="kpi-sub">Distinct products</div><div class="kpi-val" id="sm-skus">0</div></div>
+      <div class="kpi-card"><div class="kpi-title">Avg Revenue / SKU</div><div class="kpi-sub">Revenue per product</div><div class="kpi-val" style="color:var(--blue)" id="sm-rpsku">$0</div></div>
+    </div>
+    <div class="row-2">
+      <div class="card">
+        <div class="card-head"><div><h3 class="dyn-title" data-base="Units Sold by Product Category">Units Sold by Product Category</h3><p>Demand volume across Skincare, Haircare &amp; Cosmetics</p></div></div>
+        <div class="chart-wrap"><canvas id="c-sm-cat"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3 class="dyn-title" data-base="Revenue Share % by Demographics">Revenue Share % by Demographics</h3><p>Customer segment contribution</p></div></div>
+        <div class="chart-wrap"><canvas id="c-sm-demo"></canvas></div>
+      </div>
+    </div>
+    <div class="row-2-tbl">
+      <div class="card">
+        <div class="card-head"><div><h3 class="dyn-title" data-base="Units Sold by City">Units Sold by City</h3><p>Regional demand distribution</p></div></div>
+        <div class="chart-wrap"><canvas id="c-sm-loc"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3 class="dyn-title" data-base="Product Sales & Pricing Breakdown">Product Sales &amp; Pricing Breakdown</h3><p>Revenue, units, price &amp; share by SKU</p></div></div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="Sales Breakdown">
+          <table id="tbl-sm">
+            <thead><tr>
+              <th data-type="text"><button type="button">SKU</button></th>
+              <th data-type="text"><button type="button">Category</button></th>
+              <th data-type="text"><button type="button">Demographics</button></th>
+              <th data-type="number"><button type="button">Price</button></th>
+              <th data-type="number"><button type="button">Units Sold</button></th>
+              <th data-type="number"><button type="button">Revenue</button></th>
+              <th data-type="number"><button type="button">Share %</button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 4: COSTS & PROFITABILITY -->
+  <section class="page" id="page-costs">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-title">Total SC Cost</div><div class="kpi-sub">Mfg + Ship + Logistics</div><div class="kpi-val" id="cp-sc">$0</div></div>
+      <div class="kpi-card"><div class="kpi-title">Manufacturing Cost</div><div class="kpi-sub">Production spend</div><div class="kpi-val" style="color:var(--blue)" id="cp-mfg">$0</div></div>
+      <div class="kpi-card"><div class="kpi-title">Shipping Cost</div><div class="kpi-sub">Carrier spend</div><div class="kpi-val" style="color:var(--teal)" id="cp-ship">$0</div></div>
+      <div class="kpi-card"><div class="kpi-title">Logistics Cost</div><div class="kpi-sub">Route &amp; transit spend</div><div class="kpi-val" style="color:var(--amber)" id="cp-log">$0</div></div>
+      <div class="kpi-card"><div class="kpi-title">Supply Chain ROI %</div><div class="kpi-sub">Profit / SC Cost</div><div class="kpi-val" style="color:var(--teal)" id="cp-roi">0%</div></div>
+    </div>
+    <div class="row-2">
+      <div class="card">
+        <div class="card-head"><div><h3 class="dyn-title" data-base="Cost Breakdown by Supplier">Cost Breakdown by Supplier</h3><p>Stacked Manufacturing + Logistics + Shipping (no overlap)</p></div></div>
+        <div class="chart-wrap"><canvas id="c-cp-sup"></canvas></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <div class="kpi-card" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+          <div class="kpi-title">Top Supplier by Profit</div><div class="kpi-sub">Highest gross profit contributor</div><div class="kpi-val" style="color:var(--blue)" id="cp-topsup">-</div>
+        </div>
+        <div class="kpi-card" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+          <div class="kpi-title">Cost per Unit Sold</div><div class="kpi-sub">Average supply chain cost per unit</div><div class="kpi-val" id="cp-cpu">$0</div>
+        </div>
+      </div>
+    </div>
+    <div class="row-2-tbl">
+      <div class="card">
+        <div class="card-head"><div><h3 class="dyn-title" data-base="Gross Profit vs. SC Cost by City">Gross Profit vs. SC Cost by City</h3><p>Regional profitability</p></div></div>
+        <div class="chart-wrap"><canvas id="c-cp-loc"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3 class="dyn-title" data-base="Supplier Financial & ROI Scorecard">Supplier Financial &amp; ROI Scorecard</h3><p>Cost, profit, margin &amp; ROI by supplier</p></div></div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="Supplier Scorecard">
+          <table id="tbl-cp">
+            <thead><tr>
+              <th data-type="text"><button type="button">Supplier</button></th>
+              <th data-type="number"><button type="button">Revenue</button></th>
+              <th data-type="number"><button type="button">SC Cost</button></th>
+              <th data-type="number"><button type="button">Gross Profit</button></th>
+              <th data-type="number"><button type="button">Margin %</button></th>
+              <th data-type="number"><button type="button">ROI %</button></th>
+              <th data-type="number"><button type="button">Cost/Unit</button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 5: OPERATIONS & LEAD TIME -->
+  <section class="page" id="page-operations">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-title">End-to-End Cycle</div><div class="kpi-sub">Supp + Mfg + Ship</div><div class="kpi-val" id="op-e2e">0 d</div></div>
+      <div class="kpi-card"><div class="kpi-title">Order Lead Time</div><div class="kpi-sub">Customer wait days</div><div class="kpi-val" style="color:var(--blue)" id="op-ord">0 d</div></div>
+      <div class="kpi-card"><div class="kpi-title">Supplier Lead Time</div><div class="kpi-sub">Vendor delivery days</div><div class="kpi-val" style="color:var(--red)" id="op-sup">0 d</div></div>
+      <div class="kpi-card"><div class="kpi-title">Mfg Lead Time</div><div class="kpi-sub">Production days</div><div class="kpi-val" style="color:var(--amber)" id="op-mfg">0 d</div></div>
+      <div class="kpi-card"><div class="kpi-title">Production Volume</div><div class="kpi-sub">Total units produced</div><div class="kpi-val" style="color:var(--teal)" id="op-prod">0</div></div>
+    </div>
+    <div class="row-2">
+      <div class="card">
+        <div class="card-head"><div><h3 class="dyn-title" data-base="Lead Time Stages by Supplier (Days)">Lead Time Stages by Supplier (Days)</h3><p>Stacked Supplier + Manufacturing + Shipping</p></div></div>
+        <div class="chart-wrap"><canvas id="c-op-lt"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3 class="dyn-title" data-base="Units Sold by Transport Mode">Units Sold by Transport Mode</h3><p>Air, Rail, Road &amp; Sea volume</p></div></div>
+        <div class="chart-wrap"><canvas id="c-op-mode"></canvas></div>
+      </div>
+    </div>
+    <div class="row-2-tbl">
+      <div class="card">
+        <div class="card-head"><div><h3 class="dyn-title" data-base="Shipping Cost by Carrier">Shipping Cost by Carrier</h3><p>Carrier spend share</p></div></div>
+        <div class="chart-wrap"><canvas id="c-op-car"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3 class="dyn-title" data-base="Route Efficiency & Logistics Scorecard">Route Efficiency &amp; Logistics Scorecard</h3><p>Shipping time, logistics cost &amp; cost/unit by route</p></div></div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="Route Scorecard">
+          <table id="tbl-op">
+            <thead><tr>
+              <th data-type="text"><button type="button">Route</button></th>
+              <th data-type="text"><button type="button">Mode</button></th>
+              <th data-type="number"><button type="button">Units Sold</button></th>
+              <th data-type="number"><button type="button">Logistics Cost</button></th>
+              <th data-type="number"><button type="button">Avg Ship Days</button></th>
+              <th data-type="number"><button type="button">Cost/Unit</button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 6: INVENTORY & QUALITY -->
+  <section class="page" id="page-quality">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-title">Out of Stock SKUs</div><div class="kpi-sub">Stock level = 0</div><div class="kpi-val" style="color:var(--red)" id="qa-oos">0</div></div>
+      <div class="kpi-card"><div class="kpi-title">Low Stock Alert</div><div class="kpi-sub">Stock &lt; 20 units</div><div class="kpi-val" style="color:var(--amber)" id="qa-low">0</div></div>
+      <div class="kpi-card"><div class="kpi-title">Stock Coverage %</div><div class="kpi-sub">Stock / Order qty</div><div class="kpi-val" style="color:var(--blue)" id="qa-cov">0%</div></div>
+      <div class="kpi-card"><div class="kpi-title">Avg Defect Rate %</div><div class="kpi-sub">Mean defect rate</div><div class="kpi-val" style="color:var(--red)" id="qa-def">0%</div></div>
+      <div class="kpi-card"><div class="kpi-title">QC Pass Rate %</div><div class="kpi-sub">Passed inspections</div><div class="kpi-val" style="color:var(--teal)" id="qa-pass">0%</div></div>
+    </div>
+    <div class="row-2">
+      <div class="card">
+        <div class="card-head"><div><h3 class="dyn-title" data-base="Price vs. Defect Rate by SKU">Price vs. Defect Rate by SKU</h3><p>Bubble size = Total Revenue, colored by Category</p></div></div>
+        <div class="chart-wrap"><canvas id="c-qa-scat"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3 class="dyn-title" data-base="Failed vs. Pending Inspections by Supplier">Failed vs. Pending Inspections by Supplier</h3><p>Quality risk concentration by vendor</p></div></div>
+        <div class="chart-wrap"><canvas id="c-qa-sup"></canvas></div>
+      </div>
+    </div>
+    <div class="row-2-pareto">
+      <div class="card">
+        <div class="card-head"><div><h3 class="dyn-title" data-base="Pareto 80/20 & Quality Risk Matrix">Pareto 80/20 &amp; Quality Risk Matrix</h3><p>Ranked SKUs by Revenue, Cumulative % &amp; Defect Rate</p></div></div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="Pareto Quality Matrix">
+          <table id="tbl-qa">
+            <thead><tr>
+              <th data-type="text"><button type="button">SKU</button></th>
+              <th data-type="text"><button type="button">Category</button></th>
+              <th data-type="text"><button type="button">Supplier</button></th>
+              <th data-type="number"><button type="button">Rank</button></th>
+              <th data-type="number"><button type="button">Revenue</button></th>
+              <th data-type="number"><button type="button">Cum. %</button></th>
+              <th data-type="number"><button type="button">Defect %</button></th>
+              <th data-type="text"><button type="button">Inspection</button></th>
+              <th data-type="number"><button type="button">Stock</button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3 class="dyn-title" data-base="Inspection Status Breakdown">Inspection Status Breakdown</h3><p>Pass vs. Fail vs. Pending SKUs</p></div></div>
+        <div class="chart-wrap"><canvas id="c-qa-donut"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 7: ACTIONABLE REPORT -->
+  <section class="page" id="page-report">
+    <div class="report-layout">
+      <div class="findings-grid">
+        <div class="finding-card">
+          <h4>1. [Executive / Quality] $190,566 Revenue at Risk (33.0%)</h4>
+          <div class="finding-prob"><strong>PROBLEM:</strong> 36 SKUs Failed QC (only 23% Pass Rate; 41 Pending). Supplier 4 has 12/18 failures (67%) &amp; Supplier 5 has 2.67% avg defect rate (vs 2.28% avg).</div>
+          <div class="finding-sol"><strong>SOLUTION:</strong> Audit Supplier 4 &amp; 5 pre-shipment, clear 41 Pending SKUs in 48h SLA, and cut QC failures from 36% to &lt;10% — unlocking ~$135K+ revenue.</div>
+        </div>
+        <div class="finding-card">
+          <h4>2. [Operational / Inventory] 97.1% Coverage &amp; 27 At-Risk SKUs</h4>
+          <div class="finding-prob"><strong>PROBLEM:</strong> Total stock (4,777 units) &lt; orders (4,922 units); 54 SKUs have stock deficit, SKU68 = 0 units (OOS), and 26 SKUs have &lt;20 units.</div>
+          <div class="finding-sol"><strong>SOLUTION:</strong> Emergency restock 50+ units for SKU68 and raise safety stock on the 26 low SKUs to &ge;35 units (+520 units) — lifting coverage to &ge;115%.</div>
+        </div>
+        <div class="finding-card">
+          <h4>3. [Middle Mgmt / Supply Chain] 17.1d Supplier Bottleneck</h4>
+          <div class="finding-prob"><strong>PROBLEM:</strong> Supplier LT (17.1d) is 45% of the 37.6d End-to-End cycle (vs 14.8d Mfg, 5.8d Ship). Supplier 3 averages 20.1d vs Supplier 1 at 14.8d (+5.3d).</div>
+          <div class="finding-sol"><strong>SOLUTION:</strong> Cap vendor SLA at 15.0d and shift 30% of Supplier 3 volume to Supplier 1 (1.80% defect, 14.8d LT) — cutting E2E cycle from 37.6d to ~34.0d (-9.6%).</div>
+        </div>
+        <div class="finding-card">
+          <h4>4. [Finance / Logistics] $52,925 Route Cost (90.9% of SC Spend)</h4>
+          <div class="finding-prob"><strong>PROBLEM:</strong> Logistics takes $52,925 of $58,206 SC cost. Air ($562/SKU, 5.1d) &amp; Road ($553/SKU, 4.7d) cost 34% more than Sea ($418/SKU, 7.1d).</div>
+          <div class="finding-sol"><strong>SOLUTION:</strong> Shift 40% of non-urgent Air/Road SKUs (~22 SKUs) to Sea ($418/SKU) &amp; Rail — saving ~$3,100–$3,500 (~6% of SC cost) with only +2d transit.</div>
+        </div>
+        <div class="finding-card">
+          <h4>5. [Sales &amp; Marketing] $173,090 Unknown Segment (30.0%)</h4>
+          <div class="finding-prob"><strong>PROBLEM:</strong> $173,090 (30.0% of $577,605) has 'Unknown' customer demographics, and Delhi ($81,028) trails Mumbai ($137,755) by $56,727 (-41%).</div>
+          <div class="finding-sol"><strong>SOLUTION:</strong> Require demographic capture at checkout to cut Unknown from 30% to &lt;5% (unlocking $144K+ targeting) and lift Delhi +20% (+$16.2K).</div>
+        </div>
+        <div class="finding-card">
+          <h4>6. [Executive / Pareto] 60 SKUs = 80% Revenue ($462K)</h4>
+          <div class="finding-prob"><strong>PROBLEM:</strong> 60 SKUs drive 80% of revenue ($462K), yet $140,637 profit (27.1%) relies on Supplier 1 alone, while Supplier 4 yields only $75,844 with 12 fails.</div>
+          <div class="finding-sol"><strong>SOLUTION:</strong> Dual-source the Top 60 Pareto SKUs with 100% QC priority, and reallocate 50% of Supplier 4's failed SKUs (6 SKUs) to Supplier 1 &amp; 2.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3>SKU Corrective Action Register</h3><p>Prioritized by Revenue — act on Fail / Pending / Low-Stock SKUs</p></div></div>
+        <div class="table-wrapper tall" tabindex="0" role="region" aria-label="Corrective Action Register">
+          <table id="tbl-rp">
+            <thead><tr>
+              <th data-type="text"><button type="button">SKU</button></th>
+              <th data-type="text"><button type="button">Supplier</button></th>
+              <th data-type="number"><button type="button">Revenue</button></th>
+              <th data-type="number"><button type="button">Defect %</button></th>
+              <th data-type="text"><button type="button">Inspection</button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 8: DRILL-THROUGH SKU DETAILS -->
+  <section class="page" id="page-drillthrough">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div><h3 style="color:var(--navy); font-size:18px;" id="dt-sku-title">SKU Deep-Dive</h3></div>
+      <button class="pill-btn active" id="btn-back">← Back to Dashboard</button>
+    </div>
+    <div class="kpi-grid cols-4">
+      <div class="kpi-card"><div class="kpi-title">SKU Revenue</div><div class="kpi-sub">Selected product</div><div class="kpi-val" id="dt-rev">$0</div></div>
+      <div class="kpi-card"><div class="kpi-title">SKU Gross Profit</div><div class="kpi-sub">After SC costs</div><div class="kpi-val" style="color:var(--teal)" id="dt-gp">$0</div></div>
+      <div class="kpi-card"><div class="kpi-title">SKU Defect Rate %</div><div class="kpi-sub">Quality defect %</div><div class="kpi-val" style="color:var(--red)" id="dt-def">0%</div></div>
+      <div class="kpi-card"><div class="kpi-title">Supply Chain ROI %</div><div class="kpi-sub">Profit / SC Cost</div><div class="kpi-val" style="color:var(--blue)" id="dt-roi">0%</div></div>
+    </div>
+    <div class="row-2-eq">
+      <div class="card">
+        <div class="card-head"><div><h3>Cost Breakdown ($)</h3><p>Manufacturing + Shipping + Logistics</p></div></div>
+        <div class="chart-wrap"><canvas id="c-dt-cost"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3>Lead Time Breakdown (Days)</h3><p>Supplier + Manufacturing + Shipping</p></div></div>
+        <div class="chart-wrap"><canvas id="c-dt-lt"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h3>Complete SKU Operational Profile</h3><p>Supplier, City, Carrier, Route, Stock &amp; Inspection Details</p></div></div>
+      <div class="table-wrapper" tabindex="0" role="region" aria-label="SKU Profile">
+        <table id="tbl-dt">
+          <thead><tr>
+            <th>SKU</th><th>Category</th><th>Supplier</th><th>City</th><th>Carrier</th><th>Mode</th><th>Route</th><th>Inspection</th><th>Units Sold</th><th>Stock</th><th>Order Qty</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Floating Power BI Report-Page Hover Tooltip -->
+<div id="hover-tooltip" role="tooltip">
+  <h5 id="tt-title">Breakdown</h5>
+  <div class="tt-sub" id="tt-sub">Revenue vs. Supply Chain Cost &amp; Profit</div>
+  <canvas id="c-tt-mini"></canvas>
+</div>
+
+<script>
+const RAW_DATA = [{"sku": "SKU0", "skuSort": 0, "productType": "Haircare", "price": 69.81, "availability": 55, "unitsSold": 802, "revenue": 8662.0, "demographics": "Non-binary", "stock": 58, "orderLT": 7, "orderQty": 96, "shipTime": 4, "carrier": "Carrier B", "shipCost": 2.96, "supplier": "Supplier 3", "location": "Mumbai", "supplierLT": 29, "prodVol": 215, "mfgLT": 29, "mfgCost": 46.28, "inspection": "Pending", "defectRate": 0.23, "mode": "Road", "route": "Route B", "logisticsCost": 187.75}, {"sku": "SKU1", "skuSort": 1, "productType": "Skincare", "price": 14.84, "availability": 95, "unitsSold": 736, "revenue": 7460.9, "demographics": "Female", "stock": 53, "orderLT": 30, "orderQty": 37, "shipTime": 2, "carrier": "Carrier A", "shipCost": 9.72, "supplier": "Supplier 3", "location": "Mumbai", "supplierLT": 23, "prodVol": 517, "mfgLT": 30, "mfgCost": 33.62, "inspection": "Pending", "defectRate": 4.85, "mode": "Road", "route": "Route B", "logisticsCost": 503.07}, {"sku": "SKU2", "skuSort": 2, "productType": "Haircare", "price": 11.32, "availability": 34, "unitsSold": 8, "revenue": 9577.75, "demographics": "Unknown", "stock": 1, "orderLT": 10, "orderQty": 88, "shipTime": 2, "carrier": "Carrier B", "shipCost": 8.05, "supplier": "Supplier 1", "location": "Mumbai", "supplierLT": 12, "prodVol": 971, "mfgLT": 27, "mfgCost": 30.69, "inspection": "Pending", "defectRate": 4.58, "mode": "Air", "route": "Route C", "logisticsCost": 141.92}, {"sku": "SKU3", "skuSort": 3, "productType": "Skincare", "price": 61.16, "availability": 68, "unitsSold": 83, "revenue": 7766.84, "demographics": "Non-binary", "stock": 23, "orderLT": 13, "orderQty": 59, "shipTime": 6, "carrier": "Carrier C", "shipCost": 1.73, "supplier": "Supplier 5", "location": "Kolkata", "supplierLT": 24, "prodVol": 937, "mfgLT": 18, "mfgCost": 35.62, "inspection": "Fail", "defectRate": 4.75, "mode": "Rail", "route": "Route A", "logisticsCost": 254.78}, {"sku": "SKU4", "skuSort": 4, "productType": "Skincare", "price": 4.81, "availability": 26, "unitsSold": 871, "revenue": 2686.51, "demographics": "Non-binary", "stock": 5, "orderLT": 3, "orderQty": 56, "shipTime": 8, "carrier": "Carrier A", "shipCost": 3.89, "supplier": "Supplier 1", "location": "Delhi", "supplierLT": 5, "prodVol": 414, "mfgLT": 3, "mfgCost": 92.07, "inspection": "Fail", "defectRate": 3.15, "mode": "Air", "route": "Route A", "logisticsCost": 923.44}, {"sku": "SKU5", "skuSort": 5, "productType": "Haircare", "price": 1.7, "availability": 87, "unitsSold": 147, "revenue": 2828.35, "demographics": "Non-binary", "stock": 90, "orderLT": 27, "orderQty": 66, "shipTime": 3, "carrier": "Carrier B", "shipCost": 4.44, "supplier": "Supplier 4", "location": "Bangalore", "supplierLT": 10, "prodVol": 104, "mfgLT": 17, "mfgCost": 56.77, "inspection": "Fail", "defectRate": 2.78, "mode": "Road", "route": "Route A", "logisticsCost": 235.46}, {"sku": "SKU6", "skuSort": 6, "productType": "Skincare", "price": 4.08, "availability": 48, "unitsSold": 65, "revenue": 7823.48, "demographics": "Male", "stock": 11, "orderLT": 15, "orderQty": 58, "shipTime": 8, "carrier": "Carrier C", "shipCost": 3.88, "supplier": "Supplier 3", "location": "Kolkata", "supplierLT": 14, "prodVol": 314, "mfgLT": 24, "mfgCost": 1.09, "inspection": "Pending", "defectRate": 1.0, "mode": "Sea", "route": "Route A", "logisticsCost": 134.37}, {"sku": "SKU7", "skuSort": 7, "productType": "Cosmetics", "price": 42.96, "availability": 59, "unitsSold": 426, "revenue": 8496.1, "demographics": "Female", "stock": 93, "orderLT": 17, "orderQty": 11, "shipTime": 1, "carrier": "Carrier B", "shipCost": 2.35, "supplier": "Supplier 4", "location": "Bangalore", "supplierLT": 22, "prodVol": 564, "mfgLT": 1, "mfgCost": 99.47, "inspection": "Fail", "defectRate": 0.4, "mode": "Road", "route": "Route C", "logisticsCost": 802.06}, {"sku": "SKU8", "skuSort": 8, "productType": "Cosmetics", "price": 68.72, "availability": 78, "unitsSold": 150, "revenue": 7517.36, "demographics": "Female", "stock": 5, "orderLT": 10, "orderQty": 15, "shipTime": 7, "carrier": "Carrier C", "shipCost": 3.4, "supplier": "Supplier 4", "location": "Mumbai", "supplierLT": 13, "prodVol": 769, "mfgLT": 8, "mfgCost": 11.42, "inspection": "Pending", "defectRate": 2.71, "mode": "Sea", "route": "Route B", "logisticsCost": 505.56}, {"sku": "SKU9", "skuSort": 9, "productType": "Skincare", "price": 64.02, "availability": 35, "unitsSold": 980, "revenue": 4971.15, "demographics": "Unknown", "stock": 14, "orderLT": 27, "orderQty": 83, "shipTime": 1, "carrier": "Carrier A", "shipCost": 7.17, "supplier": "Supplier 2", "location": "Chennai", "supplierLT": 29, "prodVol": 963, "mfgLT": 23, "mfgCost": 47.96, "inspection": "Pending", "defectRate": 3.84, "mode": "Rail", "route": "Route B", "logisticsCost": 995.93}, {"sku": "SKU10", "skuSort": 10, "productType": "Skincare", "price": 15.71, "availability": 11, "unitsSold": 996, "revenue": 2330.97, "demographics": "Non-binary", "stock": 51, "orderLT": 13, "orderQty": 80, "shipTime": 2, "carrier": "Carrier C", "shipCost": 8.67, "supplier": "Supplier 5", "location": "Kolkata", "supplierLT": 18, "prodVol": 830, "mfgLT": 5, "mfgCost": 96.53, "inspection": "Pass", "defectRate": 1.73, "mode": "Road", "route": "Route B", "logisticsCost": 806.1}, {"sku": "SKU11", "skuSort": 11, "productType": "Skincare", "price": 90.64, "availability": 95, "unitsSold": 960, "revenue": 6099.94, "demographics": "Female", "stock": 46, "orderLT": 23, "orderQty": 60, "shipTime": 1, "carrier": "Carrier A", "shipCost": 4.52, "supplier": "Supplier 2", "location": "Kolkata", "supplierLT": 28, "prodVol": 362, "mfgLT": 11, "mfgCost": 27.59, "inspection": "Pending", "defectRate": 0.02, "mode": "Air", "route": "Route A", "logisticsCost": 126.72}, {"sku": "SKU12", "skuSort": 12, "productType": "Haircare", "price": 71.21, "availability": 41, "unitsSold": 336, "revenue": 2873.74, "demographics": "Unknown", "stock": 100, "orderLT": 30, "orderQty": 85, "shipTime": 4, "carrier": "Carrier A", "shipCost": 1.33, "supplier": "Supplier 4", "location": "Kolkata", "supplierLT": 3, "prodVol": 563, "mfgLT": 3, "mfgCost": 32.32, "inspection": "Fail", "defectRate": 2.16, "mode": "Road", "route": "Route B", "logisticsCost": 402.97}, {"sku": "SKU13", "skuSort": 13, "productType": "Skincare", "price": 16.16, "availability": 5, "unitsSold": 249, "revenue": 4052.74, "demographics": "Male", "stock": 80, "orderLT": 8, "orderQty": 48, "shipTime": 9, "carrier": "Carrier A", "shipCost": 9.54, "supplier": "Supplier 5", "location": "Bangalore", "supplierLT": 23, "prodVol": 173, "mfgLT": 10, "mfgCost": 97.83, "inspection": "Pending", "defectRate": 1.63, "mode": "Road", "route": "Route B", "logisticsCost": 547.24}, {"sku": "SKU14", "skuSort": 14, "productType": "Skincare", "price": 99.17, "availability": 26, "unitsSold": 562, "revenue": 8653.57, "demographics": "Non-binary", "stock": 54, "orderLT": 29, "orderQty": 78, "shipTime": 5, "carrier": "Carrier B", "shipCost": 2.04, "supplier": "Supplier 1", "location": "Kolkata", "supplierLT": 25, "prodVol": 558, "mfgLT": 14, "mfgCost": 5.79, "inspection": "Pending", "defectRate": 0.1, "mode": "Air", "route": "Route B", "logisticsCost": 929.24}, {"sku": "SKU15", "skuSort": 15, "productType": "Skincare", "price": 36.99, "availability": 94, "unitsSold": 469, "revenue": 5442.09, "demographics": "Non-binary", "stock": 9, "orderLT": 8, "orderQty": 69, "shipTime": 7, "carrier": "Carrier B", "shipCost": 2.42, "supplier": "Supplier 1", "location": "Bangalore", "supplierLT": 14, "prodVol": 580, "mfgLT": 7, "mfgCost": 97.12, "inspection": "Pass", "defectRate": 2.26, "mode": "Sea", "route": "Route B", "logisticsCost": 127.86}, {"sku": "SKU16", "skuSort": 16, "productType": "Skincare", "price": 7.55, "availability": 74, "unitsSold": 280, "revenue": 6453.8, "demographics": "Female", "stock": 2, "orderLT": 5, "orderQty": 78, "shipTime": 1, "carrier": "Carrier B", "shipCost": 4.19, "supplier": "Supplier 1", "location": "Bangalore", "supplierLT": 3, "prodVol": 399, "mfgLT": 21, "mfgCost": 77.11, "inspection": "Pass", "defectRate": 1.01, "mode": "Air", "route": "Route A", "logisticsCost": 865.53}, {"sku": "SKU17", "skuSort": 17, "productType": "Cosmetics", "price": 81.46, "availability": 82, "unitsSold": 126, "revenue": 2629.4, "demographics": "Female", "stock": 45, "orderLT": 17, "orderQty": 85, "shipTime": 9, "carrier": "Carrier C", "shipCost": 3.59, "supplier": "Supplier 1", "location": "Chennai", "supplierLT": 7, "prodVol": 453, "mfgLT": 16, "mfgCost": 47.68, "inspection": "Fail", "defectRate": 0.1, "mode": "Air", "route": "Route C", "logisticsCost": 670.93}, {"sku": "SKU18", "skuSort": 18, "productType": "Haircare", "price": 36.44, "availability": 23, "unitsSold": 620, "revenue": 9364.67, "demographics": "Unknown", "stock": 10, "orderLT": 10, "orderQty": 46, "shipTime": 8, "carrier": "Carrier C", "shipCost": 4.34, "supplier": "Supplier 2", "location": "Kolkata", "supplierLT": 18, "prodVol": 374, "mfgLT": 17, "mfgCost": 27.11, "inspection": "Pending", "defectRate": 2.23, "mode": "Sea", "route": "Route A", "logisticsCost": 593.48}, {"sku": "SKU19", "skuSort": 19, "productType": "Skincare", "price": 51.12, "availability": 100, "unitsSold": 187, "revenue": 2553.5, "demographics": "Unknown", "stock": 48, "orderLT": 11, "orderQty": 94, "shipTime": 3, "carrier": "Carrier A", "shipCost": 4.74, "supplier": "Supplier 4", "location": "Chennai", "supplierLT": 20, "prodVol": 694, "mfgLT": 16, "mfgCost": 82.37, "inspection": "Fail", "defectRate": 3.65, "mode": "Road", "route": "Route C", "logisticsCost": 477.31}, {"sku": "SKU20", "skuSort": 20, "productType": "Skincare", "price": 96.34, "availability": 22, "unitsSold": 320, "revenue": 8128.03, "demographics": "Unknown", "stock": 27, "orderLT": 12, "orderQty": 68, "shipTime": 6, "carrier": "Carrier A", "shipCost": 8.88, "supplier": "Supplier 1", "location": "Chennai", "supplierLT": 29, "prodVol": 309, "mfgLT": 6, "mfgCost": 65.69, "inspection": "Pass", "defectRate": 4.23, "mode": "Air", "route": "Route B", "logisticsCost": 493.87}, {"sku": "SKU21", "skuSort": 21, "productType": "Cosmetics", "price": 84.89, "availability": 60, "unitsSold": 601, "revenue": 7087.05, "demographics": "Unknown", "stock": 69, "orderLT": 25, "orderQty": 7, "shipTime": 6, "carrier": "Carrier B", "shipCost": 6.04, "supplier": "Supplier 5", "location": "Chennai", "supplierLT": 19, "prodVol": 791, "mfgLT": 4, "mfgCost": 61.74, "inspection": "Pending", "defectRate": 0.02, "mode": "Air", "route": "Route C", "logisticsCost": 523.36}, {"sku": "SKU22", "skuSort": 22, "productType": "Haircare", "price": 27.68, "availability": 55, "unitsSold": 884, "revenue": 2390.81, "demographics": "Unknown", "stock": 71, "orderLT": 1, "orderQty": 63, "shipTime": 10, "carrier": "Carrier A", "shipCost": 9.57, "supplier": "Supplier 4", "location": "Kolkata", "supplierLT": 22, "prodVol": 780, "mfgLT": 28, "mfgCost": 50.12, "inspection": "Fail", "defectRate": 2.59, "mode": "Rail", "route": "Route C", "logisticsCost": 205.57}, {"sku": "SKU23", "skuSort": 23, "productType": "Cosmetics", "price": 4.32, "availability": 30, "unitsSold": 391, "revenue": 8858.37, "demographics": "Unknown", "stock": 84, "orderLT": 5, "orderQty": 29, "shipTime": 7, "carrier": "Carrier A", "shipCost": 2.92, "supplier": "Supplier 5", "location": "Kolkata", "supplierLT": 11, "prodVol": 568, "mfgLT": 29, "mfgCost": 98.61, "inspection": "Pending", "defectRate": 1.34, "mode": "Rail", "route": "Route A", "logisticsCost": 196.33}, {"sku": "SKU24", "skuSort": 24, "productType": "Haircare", "price": 4.16, "availability": 32, "unitsSold": 209, "revenue": 9049.08, "demographics": "Male", "stock": 4, "orderLT": 26, "orderQty": 2, "shipTime": 8, "carrier": "Carrier C", "shipCost": 9.74, "supplier": "Supplier 2", "location": "Bangalore", "supplierLT": 28, "prodVol": 447, "mfgLT": 3, "mfgCost": 40.38, "inspection": "Pending", "defectRate": 3.69, "mode": "Air", "route": "Route A", "logisticsCost": 758.72}, {"sku": "SKU25", "skuSort": 25, "productType": "Haircare", "price": 39.63, "availability": 73, "unitsSold": 142, "revenue": 2174.78, "demographics": "Male", "stock": 82, "orderLT": 11, "orderQty": 52, "shipTime": 3, "carrier": "Carrier C", "shipCost": 2.23, "supplier": "Supplier 4", "location": "Kolkata", "supplierLT": 19, "prodVol": 934, "mfgLT": 23, "mfgCost": 78.28, "inspection": "Pending", "defectRate": 3.8, "mode": "Road", "route": "Route B", "logisticsCost": 458.54}, {"sku": "SKU26", "skuSort": 26, "productType": "Haircare", "price": 97.45, "availability": 9, "unitsSold": 353, "revenue": 3716.49, "demographics": "Male", "stock": 59, "orderLT": 16, "orderQty": 48, "shipTime": 4, "carrier": "Carrier B", "shipCost": 6.51, "supplier": "Supplier 2", "location": "Bangalore", "supplierLT": 26, "prodVol": 171, "mfgLT": 4, "mfgCost": 15.97, "inspection": "Pass", "defectRate": 2.12, "mode": "Rail", "route": "Route A", "logisticsCost": 617.87}, {"sku": "SKU27", "skuSort": 27, "productType": "Cosmetics", "price": 92.56, "availability": 42, "unitsSold": 352, "revenue": 2686.46, "demographics": "Unknown", "stock": 47, "orderLT": 9, "orderQty": 62, "shipTime": 8, "carrier": "Carrier C", "shipCost": 7.41, "supplier": "Supplier 5", "location": "Mumbai", "supplierLT": 25, "prodVol": 291, "mfgLT": 4, "mfgCost": 10.53, "inspection": "Fail", "defectRate": 2.86, "mode": "Sea", "route": "Route B", "logisticsCost": 762.46}, {"sku": "SKU28", "skuSort": 28, "productType": "Cosmetics", "price": 2.4, "availability": 12, "unitsSold": 394, "revenue": 6117.32, "demographics": "Female", "stock": 48, "orderLT": 15, "orderQty": 24, "shipTime": 4, "carrier": "Carrier B", "shipCost": 9.9, "supplier": "Supplier 1", "location": "Mumbai", "supplierLT": 13, "prodVol": 171, "mfgLT": 7, "mfgCost": 59.43, "inspection": "Fail", "defectRate": 0.82, "mode": "Air", "route": "Route A", "logisticsCost": 123.44}, {"sku": "SKU29", "skuSort": 29, "productType": "Cosmetics", "price": 63.45, "availability": 3, "unitsSold": 253, "revenue": 8318.9, "demographics": "Female", "stock": 45, "orderLT": 5, "orderQty": 67, "shipTime": 7, "carrier": "Carrier B", "shipCost": 8.1, "supplier": "Supplier 1", "location": "Kolkata", "supplierLT": 16, "prodVol": 329, "mfgLT": 7, "mfgCost": 39.29, "inspection": "Pass", "defectRate": 3.88, "mode": "Road", "route": "Route B", "logisticsCost": 764.94}, {"sku": "SKU30", "skuSort": 30, "productType": "Haircare", "price": 8.02, "availability": 10, "unitsSold": 327, "revenue": 2766.34, "demographics": "Male", "stock": 60, "orderLT": 26, "orderQty": 35, "shipTime": 7, "carrier": "Carrier B", "shipCost": 8.95, "supplier": "Supplier 4", "location": "Kolkata", "supplierLT": 27, "prodVol": 806, "mfgLT": 30, "mfgCost": 51.63, "inspection": "Pending", "defectRate": 0.97, "mode": "Road", "route": "Route C", "logisticsCost": 880.08}, {"sku": "SKU31", "skuSort": 31, "productType": "Skincare", "price": 50.85, "availability": 28, "unitsSold": 168, "revenue": 9655.14, "demographics": "Male", "stock": 6, "orderLT": 17, "orderQty": 44, "shipTime": 4, "carrier": "Carrier B", "shipCost": 2.68, "supplier": "Supplier 3", "location": "Chennai", "supplierLT": 24, "prodVol": 461, "mfgLT": 8, "mfgCost": 60.25, "inspection": "Pending", "defectRate": 2.99, "mode": "Rail", "route": "Route C", "logisticsCost": 609.38}, {"sku": "SKU32", "skuSort": 32, "productType": "Skincare", "price": 79.21, "availability": 43, "unitsSold": 781, "revenue": 9571.55, "demographics": "Unknown", "stock": 89, "orderLT": 13, "orderQty": 64, "shipTime": 4, "carrier": "Carrier C", "shipCost": 6.6, "supplier": "Supplier 3", "location": "Kolkata", "supplierLT": 30, "prodVol": 737, "mfgLT": 7, "mfgCost": 29.69, "inspection": "Pass", "defectRate": 1.95, "mode": "Road", "route": "Route A", "logisticsCost": 761.17}, {"sku": "SKU33", "skuSort": 33, "productType": "Cosmetics", "price": 64.8, "availability": 63, "unitsSold": 616, "revenue": 5150.0, "demographics": "Non-binary", "stock": 4, "orderLT": 17, "orderQty": 95, "shipTime": 9, "carrier": "Carrier C", "shipCost": 4.86, "supplier": "Supplier 5", "location": "Chennai", "supplierLT": 1, "prodVol": 251, "mfgLT": 23, "mfgCost": 23.85, "inspection": "Fail", "defectRate": 3.54, "mode": "Sea", "route": "Route A", "logisticsCost": 371.26}, {"sku": "SKU34", "skuSort": 34, "productType": "Skincare", "price": 37.47, "availability": 96, "unitsSold": 602, "revenue": 9061.71, "demographics": "Unknown", "stock": 1, "orderLT": 26, "orderQty": 21, "shipTime": 7, "carrier": "Carrier A", "shipCost": 1.02, "supplier": "Supplier 1", "location": "Chennai", "supplierLT": 4, "prodVol": 452, "mfgLT": 10, "mfgCost": 10.75, "inspection": "Pass", "defectRate": 0.65, "mode": "Road", "route": "Route B", "logisticsCost": 510.36}, {"sku": "SKU35", "skuSort": 35, "productType": "Cosmetics", "price": 84.96, "availability": 11, "unitsSold": 449, "revenue": 6541.33, "demographics": "Female", "stock": 42, "orderLT": 27, "orderQty": 85, "shipTime": 8, "carrier": "Carrier C", "shipCost": 5.29, "supplier": "Supplier 1", "location": "Delhi", "supplierLT": 3, "prodVol": 367, "mfgLT": 2, "mfgCost": 58.0, "inspection": "Pass", "defectRate": 0.54, "mode": "Sea", "route": "Route C", "logisticsCost": 553.42}, {"sku": "SKU36", "skuSort": 36, "productType": "Skincare", "price": 9.81, "availability": 34, "unitsSold": 963, "revenue": 7573.4, "demographics": "Female", "stock": 18, "orderLT": 23, "orderQty": 28, "shipTime": 3, "carrier": "Carrier B", "shipCost": 2.11, "supplier": "Supplier 2", "location": "Delhi", "supplierLT": 26, "prodVol": 671, "mfgLT": 19, "mfgCost": 45.53, "inspection": "Fail", "defectRate": 3.81, "mode": "Air", "route": "Route C", "logisticsCost": 403.81}, {"sku": "SKU37", "skuSort": 37, "productType": "Skincare", "price": 23.4, "availability": 5, "unitsSold": 963, "revenue": 2438.34, "demographics": "Female", "stock": 25, "orderLT": 8, "orderQty": 21, "shipTime": 9, "carrier": "Carrier A", "shipCost": 1.53, "supplier": "Supplier 3", "location": "Kolkata", "supplierLT": 24, "prodVol": 867, "mfgLT": 15, "mfgCost": 34.34, "inspection": "Pending", "defectRate": 2.61, "mode": "Sea", "route": "Route A", "logisticsCost": 183.93}, {"sku": "SKU38", "skuSort": 38, "productType": "Cosmetics", "price": 52.08, "availability": 75, "unitsSold": 705, "revenue": 9692.32, "demographics": "Non-binary", "stock": 69, "orderLT": 1, "orderQty": 88, "shipTime": 5, "carrier": "Carrier B", "shipCost": 9.24, "supplier": "Supplier 5", "location": "Mumbai", "supplierLT": 10, "prodVol": 841, "mfgLT": 12, "mfgCost": 5.93, "inspection": "Pending", "defectRate": 0.61, "mode": "Air", "route": "Route B", "logisticsCost": 339.67}, {"sku": "SKU39", "skuSort": 39, "productType": "Skincare", "price": 19.13, "availability": 26, "unitsSold": 176, "revenue": 1912.47, "demographics": "Female", "stock": 78, "orderLT": 29, "orderQty": 34, "shipTime": 3, "carrier": "Carrier A", "shipCost": 5.56, "supplier": "Supplier 2", "location": "Kolkata", "supplierLT": 30, "prodVol": 791, "mfgLT": 6, "mfgCost": 9.01, "inspection": "Fail", "defectRate": 1.45, "mode": "Air", "route": "Route B", "logisticsCost": 653.67}, {"sku": "SKU40", "skuSort": 40, "productType": "Skincare", "price": 80.54, "availability": 97, "unitsSold": 933, "revenue": 5724.96, "demographics": "Female", "stock": 90, "orderLT": 20, "orderQty": 39, "shipTime": 8, "carrier": "Carrier C", "shipCost": 7.23, "supplier": "Supplier 1", "location": "Kolkata", "supplierLT": 18, "prodVol": 793, "mfgLT": 1, "mfgCost": 88.18, "inspection": "Pending", "defectRate": 4.21, "mode": "Road", "route": "Route A", "logisticsCost": 529.81}, {"sku": "SKU41", "skuSort": 41, "productType": "Skincare", "price": 99.11, "availability": 35, "unitsSold": 556, "revenue": 5521.21, "demographics": "Female", "stock": 64, "orderLT": 19, "orderQty": 38, "shipTime": 8, "carrier": "Carrier B", "shipCost": 5.77, "supplier": "Supplier 4", "location": "Chennai", "supplierLT": 18, "prodVol": 892, "mfgLT": 7, "mfgCost": 95.33, "inspection": "Fail", "defectRate": 0.05, "mode": "Sea", "route": "Route A", "logisticsCost": 275.52}, {"sku": "SKU42", "skuSort": 42, "productType": "Skincare", "price": 46.53, "availability": 98, "unitsSold": 155, "revenue": 1839.61, "demographics": "Female", "stock": 22, "orderLT": 27, "orderQty": 57, "shipTime": 4, "carrier": "Carrier C", "shipCost": 7.53, "supplier": "Supplier 5", "location": "Bangalore", "supplierLT": 26, "prodVol": 179, "mfgLT": 7, "mfgCost": 96.42, "inspection": "Fail", "defectRate": 4.94, "mode": "Road", "route": "Route A", "logisticsCost": 635.66}, {"sku": "SKU43", "skuSort": 43, "productType": "Haircare", "price": 11.74, "availability": 6, "unitsSold": 598, "revenue": 5737.43, "demographics": "Unknown", "stock": 36, "orderLT": 29, "orderQty": 85, "shipTime": 9, "carrier": "Carrier B", "shipCost": 3.69, "supplier": "Supplier 5", "location": "Mumbai", "supplierLT": 1, "prodVol": 206, "mfgLT": 23, "mfgCost": 26.28, "inspection": "Pending", "defectRate": 0.37, "mode": "Air", "route": "Route A", "logisticsCost": 716.04}, {"sku": "SKU44", "skuSort": 44, "productType": "Cosmetics", "price": 51.36, "availability": 34, "unitsSold": 919, "revenue": 7152.29, "demographics": "Female", "stock": 13, "orderLT": 19, "orderQty": 72, "shipTime": 6, "carrier": "Carrier C", "shipCost": 7.58, "supplier": "Supplier 2", "location": "Delhi", "supplierLT": 7, "prodVol": 834, "mfgLT": 18, "mfgCost": 22.55, "inspection": "Fail", "defectRate": 2.96, "mode": "Rail", "route": "Route A", "logisticsCost": 610.45}, {"sku": "SKU45", "skuSort": 45, "productType": "Haircare", "price": 33.78, "availability": 1, "unitsSold": 24, "revenue": 5267.96, "demographics": "Male", "stock": 93, "orderLT": 7, "orderQty": 52, "shipTime": 6, "carrier": "Carrier B", "shipCost": 5.22, "supplier": "Supplier 2", "location": "Chennai", "supplierLT": 25, "prodVol": 794, "mfgLT": 25, "mfgCost": 66.31, "inspection": "Pass", "defectRate": 3.22, "mode": "Rail", "route": "Route A", "logisticsCost": 495.31}, {"sku": "SKU46", "skuSort": 46, "productType": "Haircare", "price": 27.08, "availability": 75, "unitsSold": 859, "revenue": 2556.77, "demographics": "Non-binary", "stock": 92, "orderLT": 29, "orderQty": 6, "shipTime": 8, "carrier": "Carrier B", "shipCost": 4.07, "supplier": "Supplier 3", "location": "Chennai", "supplierLT": 18, "prodVol": 870, "mfgLT": 23, "mfgCost": 77.32, "inspection": "Pending", "defectRate": 3.65, "mode": "Road", "route": "Route B", "logisticsCost": 380.44}, {"sku": "SKU47", "skuSort": 47, "productType": "Skincare", "price": 95.71, "availability": 93, "unitsSold": 910, "revenue": 7089.47, "demographics": "Male", "stock": 4, "orderLT": 15, "orderQty": 51, "shipTime": 9, "carrier": "Carrier B", "shipCost": 8.98, "supplier": "Supplier 1", "location": "Kolkata", "supplierLT": 10, "prodVol": 964, "mfgLT": 20, "mfgCost": 19.71, "inspection": "Pending", "defectRate": 0.38, "mode": "Rail", "route": "Route A", "logisticsCost": 581.6}, {"sku": "SKU48", "skuSort": 48, "productType": "Haircare", "price": 76.04, "availability": 28, "unitsSold": 29, "revenue": 7397.07, "demographics": "Non-binary", "stock": 30, "orderLT": 16, "orderQty": 9, "shipTime": 3, "carrier": "Carrier C", "shipCost": 7.1, "supplier": "Supplier 2", "location": "Mumbai", "supplierLT": 9, "prodVol": 109, "mfgLT": 18, "mfgCost": 23.13, "inspection": "Fail", "defectRate": 1.7, "mode": "Rail", "route": "Route B", "logisticsCost": 768.65}, {"sku": "SKU49", "skuSort": 49, "productType": "Cosmetics", "price": 78.9, "availability": 19, "unitsSold": 99, "revenue": 8001.61, "demographics": "Unknown", "stock": 97, "orderLT": 24, "orderQty": 9, "shipTime": 6, "carrier": "Carrier C", "shipCost": 2.51, "supplier": "Supplier 5", "location": "Delhi", "supplierLT": 28, "prodVol": 177, "mfgLT": 28, "mfgCost": 14.15, "inspection": "Pass", "defectRate": 2.83, "mode": "Rail", "route": "Route A", "logisticsCost": 336.89}, {"sku": "SKU50", "skuSort": 50, "productType": "Cosmetics", "price": 14.2, "availability": 91, "unitsSold": 633, "revenue": 5910.89, "demographics": "Female", "stock": 31, "orderLT": 23, "orderQty": 82, "shipTime": 10, "carrier": "Carrier A", "shipCost": 6.25, "supplier": "Supplier 2", "location": "Delhi", "supplierLT": 20, "prodVol": 306, "mfgLT": 21, "mfgCost": 45.18, "inspection": "Fail", "defectRate": 4.75, "mode": "Rail", "route": "Route B", "logisticsCost": 496.25}, {"sku": "SKU51", "skuSort": 51, "productType": "Haircare", "price": 26.7, "availability": 61, "unitsSold": 154, "revenue": 9866.47, "demographics": "Male", "stock": 100, "orderLT": 4, "orderQty": 52, "shipTime": 1, "carrier": "Carrier A", "shipCost": 4.78, "supplier": "Supplier 5", "location": "Bangalore", "supplierLT": 18, "prodVol": 673, "mfgLT": 28, "mfgCost": 14.19, "inspection": "Pending", "defectRate": 1.77, "mode": "Road", "route": "Route A", "logisticsCost": 694.98}, {"sku": "SKU52", "skuSort": 52, "productType": "Skincare", "price": 98.03, "availability": 1, "unitsSold": 820, "revenue": 9435.76, "demographics": "Male", "stock": 64, "orderLT": 11, "orderQty": 11, "shipTime": 1, "carrier": "Carrier B", "shipCost": 8.63, "supplier": "Supplier 1", "location": "Mumbai", "supplierLT": 10, "prodVol": 727, "mfgLT": 27, "mfgCost": 9.17, "inspection": "Pending", "defectRate": 2.12, "mode": "Air", "route": "Route C", "logisticsCost": 602.9}, {"sku": "SKU53", "skuSort": 53, "productType": "Skincare", "price": 30.34, "availability": 93, "unitsSold": 242, "revenue": 8232.33, "demographics": "Male", "stock": 96, "orderLT": 25, "orderQty": 54, "shipTime": 3, "carrier": "Carrier B", "shipCost": 1.01, "supplier": "Supplier 1", "location": "Delhi", "supplierLT": 1, "prodVol": 631, "mfgLT": 17, "mfgCost": 83.34, "inspection": "Pending", "defectRate": 1.41, "mode": "Air", "route": "Route B", "logisticsCost": 750.74}, {"sku": "SKU54", "skuSort": 54, "productType": "Haircare", "price": 31.15, "availability": 11, "unitsSold": 622, "revenue": 6088.02, "demographics": "Non-binary", "stock": 33, "orderLT": 22, "orderQty": 61, "shipTime": 3, "carrier": "Carrier B", "shipCost": 4.31, "supplier": "Supplier 1", "location": "Kolkata", "supplierLT": 26, "prodVol": 497, "mfgLT": 29, "mfgCost": 30.19, "inspection": "Pass", "defectRate": 2.48, "mode": "Road", "route": "Route B", "logisticsCost": 814.07}, {"sku": "SKU55", "skuSort": 55, "productType": "Haircare", "price": 79.86, "availability": 16, "unitsSold": 701, "revenue": 2925.68, "demographics": "Male", "stock": 97, "orderLT": 11, "orderQty": 11, "shipTime": 5, "carrier": "Carrier A", "shipCost": 5.01, "supplier": "Supplier 2", "location": "Delhi", "supplierLT": 27, "prodVol": 918, "mfgLT": 5, "mfgCost": 30.32, "inspection": "Fail", "defectRate": 4.55, "mode": "Sea", "route": "Route B", "logisticsCost": 323.01}, {"sku": "SKU56", "skuSort": 56, "productType": "Skincare", "price": 20.99, "availability": 90, "unitsSold": 93, "revenue": 4767.02, "demographics": "Non-binary", "stock": 25, "orderLT": 23, "orderQty": 83, "shipTime": 5, "carrier": "Carrier C", "shipCost": 1.77, "supplier": "Supplier 1", "location": "Mumbai", "supplierLT": 24, "prodVol": 826, "mfgLT": 28, "mfgCost": 12.84, "inspection": "Pass", "defectRate": 1.17, "mode": "Air", "route": "Route B", "logisticsCost": 832.21}, {"sku": "SKU57", "skuSort": 57, "productType": "Haircare", "price": 49.26, "availability": 65, "unitsSold": 227, "revenue": 1605.87, "demographics": "Unknown", "stock": 5, "orderLT": 18, "orderQty": 51, "shipTime": 1, "carrier": "Carrier B", "shipCost": 9.16, "supplier": "Supplier 2", "location": "Delhi", "supplierLT": 21, "prodVol": 588, "mfgLT": 25, "mfgCost": 67.78, "inspection": "Pending", "defectRate": 2.51, "mode": "Rail", "route": "Route A", "logisticsCost": 482.19}, {"sku": "SKU58", "skuSort": 58, "productType": "Skincare", "price": 59.84, "availability": 81, "unitsSold": 896, "revenue": 2021.15, "demographics": "Non-binary", "stock": 10, "orderLT": 5, "orderQty": 44, "shipTime": 7, "carrier": "Carrier A", "shipCost": 4.94, "supplier": "Supplier 3", "location": "Delhi", "supplierLT": 18, "prodVol": 396, "mfgLT": 7, "mfgCost": 65.05, "inspection": "Fail", "defectRate": 1.73, "mode": "Road", "route": "Route B", "logisticsCost": 110.36}, {"sku": "SKU59", "skuSort": 59, "productType": "Cosmetics", "price": 63.83, "availability": 30, "unitsSold": 484, "revenue": 1061.62, "demographics": "Non-binary", "stock": 100, "orderLT": 16, "orderQty": 26, "shipTime": 7, "carrier": "Carrier B", "shipCost": 7.29, "supplier": "Supplier 1", "location": "Kolkata", "supplierLT": 11, "prodVol": 176, "mfgLT": 4, "mfgCost": 1.9, "inspection": "Fail", "defectRate": 0.45, "mode": "Air", "route": "Route A", "logisticsCost": 312.57}, {"sku": "SKU60", "skuSort": 60, "productType": "Skincare", "price": 17.03, "availability": 16, "unitsSold": 380, "revenue": 8864.08, "demographics": "Female", "stock": 41, "orderLT": 27, "orderQty": 72, "shipTime": 8, "carrier": "Carrier C", "shipCost": 4.38, "supplier": "Supplier 4", "location": "Mumbai", "supplierLT": 29, "prodVol": 929, "mfgLT": 24, "mfgCost": 87.21, "inspection": "Fail", "defectRate": 2.85, "mode": "Rail", "route": "Route A", "logisticsCost": 430.17}, {"sku": "SKU61", "skuSort": 61, "productType": "Haircare", "price": 52.03, "availability": 23, "unitsSold": 117, "revenue": 6885.59, "demographics": "Unknown", "stock": 32, "orderLT": 23, "orderQty": 36, "shipTime": 7, "carrier": "Carrier C", "shipCost": 9.03, "supplier": "Supplier 4", "location": "Kolkata", "supplierLT": 14, "prodVol": 480, "mfgLT": 12, "mfgCost": 78.7, "inspection": "Fail", "defectRate": 4.37, "mode": "Air", "route": "Route A", "logisticsCost": 164.37}, {"sku": "SKU62", "skuSort": 62, "productType": "Cosmetics", "price": 72.8, "availability": 89, "unitsSold": 270, "revenue": 3899.75, "demographics": "Unknown", "stock": 86, "orderLT": 2, "orderQty": 40, "shipTime": 7, "carrier": "Carrier C", "shipCost": 7.29, "supplier": "Supplier 2", "location": "Mumbai", "supplierLT": 13, "prodVol": 751, "mfgLT": 14, "mfgCost": 21.05, "inspection": "Pass", "defectRate": 1.87, "mode": "Sea", "route": "Route C", "logisticsCost": 320.85}, {"sku": "SKU63", "skuSort": 63, "productType": "Skincare", "price": 13.02, "availability": 55, "unitsSold": 246, "revenue": 4256.95, "demographics": "Non-binary", "stock": 54, "orderLT": 19, "orderQty": 10, "shipTime": 4, "carrier": "Carrier A", "shipCost": 2.46, "supplier": "Supplier 3", "location": "Bangalore", "supplierLT": 18, "prodVol": 736, "mfgLT": 10, "mfgCost": 20.08, "inspection": "Pending", "defectRate": 3.63, "mode": "Sea", "route": "Route A", "logisticsCost": 687.29}, {"sku": "SKU64", "skuSort": 64, "productType": "Skincare", "price": 89.63, "availability": 11, "unitsSold": 134, "revenue": 8458.73, "demographics": "Female", "stock": 73, "orderLT": 27, "orderQty": 75, "shipTime": 6, "carrier": "Carrier C", "shipCost": 4.59, "supplier": "Supplier 1", "location": "Delhi", "supplierLT": 17, "prodVol": 328, "mfgLT": 6, "mfgCost": 8.69, "inspection": "Fail", "defectRate": 0.16, "mode": "Air", "route": "Route C", "logisticsCost": 771.23}, {"sku": "SKU65", "skuSort": 65, "productType": "Skincare", "price": 33.7, "availability": 72, "unitsSold": 457, "revenue": 8354.58, "demographics": "Male", "stock": 57, "orderLT": 24, "orderQty": 54, "shipTime": 8, "carrier": "Carrier C", "shipCost": 6.58, "supplier": "Supplier 5", "location": "Kolkata", "supplierLT": 16, "prodVol": 358, "mfgLT": 21, "mfgCost": 1.6, "inspection": "Fail", "defectRate": 4.91, "mode": "Rail", "route": "Route C", "logisticsCost": 555.86}, {"sku": "SKU66", "skuSort": 66, "productType": "Skincare", "price": 26.03, "availability": 52, "unitsSold": 704, "revenue": 8367.72, "demographics": "Female", "stock": 13, "orderLT": 17, "orderQty": 19, "shipTime": 8, "carrier": "Carrier A", "shipCost": 2.22, "supplier": "Supplier 5", "location": "Kolkata", "supplierLT": 24, "prodVol": 867, "mfgLT": 28, "mfgCost": 42.08, "inspection": "Fail", "defectRate": 3.45, "mode": "Road", "route": "Route A", "logisticsCost": 393.84}, {"sku": "SKU67", "skuSort": 67, "productType": "Skincare", "price": 87.76, "availability": 16, "unitsSold": 513, "revenue": 9473.8, "demographics": "Unknown", "stock": 12, "orderLT": 9, "orderQty": 71, "shipTime": 9, "carrier": "Carrier C", "shipCost": 9.15, "supplier": "Supplier 1", "location": "Mumbai", "supplierLT": 10, "prodVol": 198, "mfgLT": 11, "mfgCost": 7.06, "inspection": "Pass", "defectRate": 0.13, "mode": "Sea", "route": "Route C", "logisticsCost": 169.27}, {"sku": "SKU68", "skuSort": 68, "productType": "Haircare", "price": 37.93, "availability": 29, "unitsSold": 163, "revenue": 3550.22, "demographics": "Non-binary", "stock": 0, "orderLT": 8, "orderQty": 58, "shipTime": 8, "carrier": "Carrier B", "shipCost": 1.19, "supplier": "Supplier 2", "location": "Bangalore", "supplierLT": 2, "prodVol": 375, "mfgLT": 18, "mfgCost": 97.11, "inspection": "Fail", "defectRate": 1.98, "mode": "Rail", "route": "Route A", "logisticsCost": 299.71}, {"sku": "SKU69", "skuSort": 69, "productType": "Skincare", "price": 54.87, "availability": 62, "unitsSold": 511, "revenue": 1752.38, "demographics": "Non-binary", "stock": 95, "orderLT": 1, "orderQty": 27, "shipTime": 3, "carrier": "Carrier B", "shipCost": 9.71, "supplier": "Supplier 4", "location": "Kolkata", "supplierLT": 9, "prodVol": 862, "mfgLT": 7, "mfgCost": 77.63, "inspection": "Pending", "defectRate": 1.36, "mode": "Air", "route": "Route A", "logisticsCost": 207.66}, {"sku": "SKU70", "skuSort": 70, "productType": "Haircare", "price": 47.91, "availability": 90, "unitsSold": 32, "revenue": 7014.89, "demographics": "Female", "stock": 10, "orderLT": 12, "orderQty": 22, "shipTime": 4, "carrier": "Carrier B", "shipCost": 6.32, "supplier": "Supplier 1", "location": "Bangalore", "supplierLT": 22, "prodVol": 775, "mfgLT": 16, "mfgCost": 11.44, "inspection": "Pass", "defectRate": 1.83, "mode": "Road", "route": "Route C", "logisticsCost": 183.27}, {"sku": "SKU71", "skuSort": 71, "productType": "Cosmetics", "price": 6.38, "availability": 14, "unitsSold": 637, "revenue": 8180.34, "demographics": "Female", "stock": 76, "orderLT": 2, "orderQty": 26, "shipTime": 6, "carrier": "Carrier A", "shipCost": 9.23, "supplier": "Supplier 2", "location": "Bangalore", "supplierLT": 2, "prodVol": 258, "mfgLT": 10, "mfgCost": 30.66, "inspection": "Pending", "defectRate": 2.08, "mode": "Road", "route": "Route A", "logisticsCost": 405.17}, {"sku": "SKU72", "skuSort": 72, "productType": "Cosmetics", "price": 90.2, "availability": 88, "unitsSold": 478, "revenue": 2633.12, "demographics": "Non-binary", "stock": 57, "orderLT": 29, "orderQty": 77, "shipTime": 9, "carrier": "Carrier A", "shipCost": 6.6, "supplier": "Supplier 1", "location": "Bangalore", "supplierLT": 21, "prodVol": 152, "mfgLT": 11, "mfgCost": 55.76, "inspection": "Pending", "defectRate": 3.21, "mode": "Rail", "route": "Route B", "logisticsCost": 677.94}, {"sku": "SKU73", "skuSort": 73, "productType": "Cosmetics", "price": 83.85, "availability": 41, "unitsSold": 375, "revenue": 7910.89, "demographics": "Male", "stock": 17, "orderLT": 25, "orderQty": 66, "shipTime": 5, "carrier": "Carrier B", "shipCost": 1.51, "supplier": "Supplier 4", "location": "Chennai", "supplierLT": 13, "prodVol": 444, "mfgLT": 4, "mfgCost": 46.87, "inspection": "Fail", "defectRate": 4.62, "mode": "Road", "route": "Route A", "logisticsCost": 866.47}, {"sku": "SKU74", "skuSort": 74, "productType": "Haircare", "price": 3.17, "availability": 64, "unitsSold": 904, "revenue": 5709.95, "demographics": "Female", "stock": 41, "orderLT": 6, "orderQty": 1, "shipTime": 5, "carrier": "Carrier A", "shipCost": 5.24, "supplier": "Supplier 4", "location": "Delhi", "supplierLT": 1, "prodVol": 919, "mfgLT": 9, "mfgCost": 80.58, "inspection": "Fail", "defectRate": 0.4, "mode": "Rail", "route": "Route A", "logisticsCost": 341.55}, {"sku": "SKU75", "skuSort": 75, "productType": "Skincare", "price": 93.0, "availability": 29, "unitsSold": 106, "revenue": 1889.07, "demographics": "Non-binary", "stock": 16, "orderLT": 20, "orderQty": 56, "shipTime": 10, "carrier": "Carrier C", "shipCost": 2.47, "supplier": "Supplier 1", "location": "Chennai", "supplierLT": 25, "prodVol": 759, "mfgLT": 11, "mfgCost": 48.06, "inspection": "Pass", "defectRate": 2.03, "mode": "Air", "route": "Route C", "logisticsCost": 873.13}, {"sku": "SKU76", "skuSort": 76, "productType": "Haircare", "price": 69.11, "availability": 23, "unitsSold": 241, "revenue": 5328.38, "demographics": "Male", "stock": 38, "orderLT": 1, "orderQty": 22, "shipTime": 10, "carrier": "Carrier A", "shipCost": 7.05, "supplier": "Supplier 2", "location": "Bangalore", "supplierLT": 25, "prodVol": 985, "mfgLT": 24, "mfgCost": 64.32, "inspection": "Pending", "defectRate": 2.18, "mode": "Rail", "route": "Route A", "logisticsCost": 997.41}, {"sku": "SKU77", "skuSort": 77, "productType": "Haircare", "price": 57.45, "availability": 14, "unitsSold": 359, "revenue": 2483.76, "demographics": "Unknown", "stock": 96, "orderLT": 28, "orderQty": 57, "shipTime": 4, "carrier": "Carrier B", "shipCost": 6.78, "supplier": "Supplier 1", "location": "Kolkata", "supplierLT": 26, "prodVol": 334, "mfgLT": 5, "mfgCost": 42.95, "inspection": "Pass", "defectRate": 3.06, "mode": "Road", "route": "Route B", "logisticsCost": 852.57}, {"sku": "SKU78", "skuSort": 78, "productType": "Haircare", "price": 6.31, "availability": 50, "unitsSold": 946, "revenue": 1292.46, "demographics": "Unknown", "stock": 5, "orderLT": 4, "orderQty": 51, "shipTime": 5, "carrier": "Carrier B", "shipCost": 8.47, "supplier": "Supplier 5", "location": "Mumbai", "supplierLT": 25, "prodVol": 858, "mfgLT": 21, "mfgCost": 71.13, "inspection": "Pending", "defectRate": 4.1, "mode": "Sea", "route": "Route C", "logisticsCost": 323.59}, {"sku": "SKU79", "skuSort": 79, "productType": "Haircare", "price": 57.06, "availability": 56, "unitsSold": 198, "revenue": 7888.72, "demographics": "Non-binary", "stock": 31, "orderLT": 25, "orderQty": 20, "shipTime": 1, "carrier": "Carrier B", "shipCost": 6.5, "supplier": "Supplier 3", "location": "Bangalore", "supplierLT": 5, "prodVol": 228, "mfgLT": 12, "mfgCost": 57.87, "inspection": "Pending", "defectRate": 0.17, "mode": "Air", "route": "Route C", "logisticsCost": 351.5}, {"sku": "SKU80", "skuSort": 80, "productType": "Skincare", "price": 91.13, "availability": 75, "unitsSold": 872, "revenue": 8651.67, "demographics": "Unknown", "stock": 39, "orderLT": 14, "orderQty": 41, "shipTime": 2, "carrier": "Carrier C", "shipCost": 2.83, "supplier": "Supplier 3", "location": "Chennai", "supplierLT": 8, "prodVol": 202, "mfgLT": 5, "mfgCost": 76.96, "inspection": "Fail", "defectRate": 2.85, "mode": "Sea", "route": "Route B", "logisticsCost": 787.78}, {"sku": "SKU81", "skuSort": 81, "productType": "Haircare", "price": 72.82, "availability": 9, "unitsSold": 774, "revenue": 4384.41, "demographics": "Unknown", "stock": 48, "orderLT": 6, "orderQty": 8, "shipTime": 5, "carrier": "Carrier B", "shipCost": 4.07, "supplier": "Supplier 3", "location": "Delhi", "supplierLT": 28, "prodVol": 698, "mfgLT": 1, "mfgCost": 19.79, "inspection": "Pending", "defectRate": 2.55, "mode": "Rail", "route": "Route B", "logisticsCost": 276.78}, {"sku": "SKU82", "skuSort": 82, "productType": "Skincare", "price": 17.03, "availability": 13, "unitsSold": 336, "revenue": 2943.38, "demographics": "Unknown", "stock": 42, "orderLT": 19, "orderQty": 72, "shipTime": 1, "carrier": "Carrier A", "shipCost": 4.71, "supplier": "Supplier 2", "location": "Mumbai", "supplierLT": 6, "prodVol": 955, "mfgLT": 26, "mfgCost": 4.47, "inspection": "Pending", "defectRate": 4.14, "mode": "Road", "route": "Route C", "logisticsCost": 589.98}, {"sku": "SKU83", "skuSort": 83, "productType": "Haircare", "price": 68.91, "availability": 82, "unitsSold": 663, "revenue": 2411.75, "demographics": "Unknown", "stock": 65, "orderLT": 24, "orderQty": 7, "shipTime": 8, "carrier": "Carrier B", "shipCost": 4.95, "supplier": "Supplier 1", "location": "Bangalore", "supplierLT": 20, "prodVol": 443, "mfgLT": 5, "mfgCost": 97.73, "inspection": "Fail", "defectRate": 0.77, "mode": "Road", "route": "Route A", "logisticsCost": 682.97}, {"sku": "SKU84", "skuSort": 84, "productType": "Haircare", "price": 89.1, "availability": 99, "unitsSold": 618, "revenue": 2048.29, "demographics": "Unknown", "stock": 73, "orderLT": 26, "orderQty": 80, "shipTime": 10, "carrier": "Carrier A", "shipCost": 8.38, "supplier": "Supplier 5", "location": "Chennai", "supplierLT": 24, "prodVol": 589, "mfgLT": 22, "mfgCost": 33.81, "inspection": "Pass", "defectRate": 4.84, "mode": "Air", "route": "Route B", "logisticsCost": 465.46}, {"sku": "SKU85", "skuSort": 85, "productType": "Cosmetics", "price": 76.96, "availability": 83, "unitsSold": 25, "revenue": 8684.61, "demographics": "Female", "stock": 15, "orderLT": 18, "orderQty": 66, "shipTime": 2, "carrier": "Carrier C", "shipCost": 8.25, "supplier": "Supplier 5", "location": "Chennai", "supplierLT": 4, "prodVol": 211, "mfgLT": 2, "mfgCost": 69.93, "inspection": "Fail", "defectRate": 1.37, "mode": "Road", "route": "Route B", "logisticsCost": 842.69}, {"sku": "SKU86", "skuSort": 86, "productType": "Skincare", "price": 20.0, "availability": 18, "unitsSold": 223, "revenue": 1229.59, "demographics": "Unknown", "stock": 32, "orderLT": 14, "orderQty": 22, "shipTime": 6, "carrier": "Carrier B", "shipCost": 1.45, "supplier": "Supplier 1", "location": "Mumbai", "supplierLT": 4, "prodVol": 569, "mfgLT": 18, "mfgCost": 74.61, "inspection": "Pass", "defectRate": 2.05, "mode": "Rail", "route": "Route A", "logisticsCost": 264.25}, {"sku": "SKU87", "skuSort": 87, "productType": "Haircare", "price": 80.41, "availability": 24, "unitsSold": 79, "revenue": 5133.85, "demographics": "Male", "stock": 5, "orderLT": 7, "orderQty": 55, "shipTime": 10, "carrier": "Carrier A", "shipCost": 6.58, "supplier": "Supplier 3", "location": "Chennai", "supplierLT": 27, "prodVol": 523, "mfgLT": 17, "mfgCost": 28.7, "inspection": "Fail", "defectRate": 3.69, "mode": "Sea", "route": "Route B", "logisticsCost": 879.36}, {"sku": "SKU88", "skuSort": 88, "productType": "Cosmetics", "price": 75.27, "availability": 58, "unitsSold": 737, "revenue": 9444.74, "demographics": "Male", "stock": 60, "orderLT": 18, "orderQty": 85, "shipTime": 7, "carrier": "Carrier A", "shipCost": 3.8, "supplier": "Supplier 2", "location": "Mumbai", "supplierLT": 21, "prodVol": 953, "mfgLT": 11, "mfgCost": 68.18, "inspection": "Pending", "defectRate": 0.72, "mode": "Sea", "route": "Route A", "logisticsCost": 103.92}, {"sku": "SKU89", "skuSort": 89, "productType": "Cosmetics", "price": 97.76, "availability": 10, "unitsSold": 134, "revenue": 5924.68, "demographics": "Unknown", "stock": 90, "orderLT": 1, "orderQty": 27, "shipTime": 8, "carrier": "Carrier B", "shipCost": 9.93, "supplier": "Supplier 1", "location": "Kolkata", "supplierLT": 23, "prodVol": 370, "mfgLT": 11, "mfgCost": 46.6, "inspection": "Pending", "defectRate": 1.91, "mode": "Rail", "route": "Route B", "logisticsCost": 517.5}, {"sku": "SKU90", "skuSort": 90, "productType": "Skincare", "price": 13.88, "availability": 56, "unitsSold": 320, "revenue": 9592.63, "demographics": "Non-binary", "stock": 66, "orderLT": 18, "orderQty": 96, "shipTime": 7, "carrier": "Carrier B", "shipCost": 7.67, "supplier": "Supplier 3", "location": "Bangalore", "supplierLT": 8, "prodVol": 585, "mfgLT": 8, "mfgCost": 85.68, "inspection": "Pass", "defectRate": 1.22, "mode": "Rail", "route": "Route B", "logisticsCost": 990.08}, {"sku": "SKU91", "skuSort": 91, "productType": "Cosmetics", "price": 62.11, "availability": 90, "unitsSold": 916, "revenue": 1935.21, "demographics": "Male", "stock": 98, "orderLT": 22, "orderQty": 85, "shipTime": 7, "carrier": "Carrier B", "shipCost": 7.47, "supplier": "Supplier 4", "location": "Delhi", "supplierLT": 5, "prodVol": 207, "mfgLT": 28, "mfgCost": 39.77, "inspection": "Pending", "defectRate": 0.63, "mode": "Rail", "route": "Route B", "logisticsCost": 996.78}, {"sku": "SKU92", "skuSort": 92, "productType": "Cosmetics", "price": 47.71, "availability": 44, "unitsSold": 276, "revenue": 2100.13, "demographics": "Male", "stock": 90, "orderLT": 25, "orderQty": 10, "shipTime": 8, "carrier": "Carrier B", "shipCost": 4.47, "supplier": "Supplier 2", "location": "Mumbai", "supplierLT": 4, "prodVol": 671, "mfgLT": 29, "mfgCost": 62.61, "inspection": "Pass", "defectRate": 0.33, "mode": "Rail", "route": "Route B", "logisticsCost": 230.09}, {"sku": "SKU93", "skuSort": 93, "productType": "Haircare", "price": 69.29, "availability": 88, "unitsSold": 114, "revenue": 4531.4, "demographics": "Unknown", "stock": 63, "orderLT": 17, "orderQty": 66, "shipTime": 1, "carrier": "Carrier C", "shipCost": 7.01, "supplier": "Supplier 4", "location": "Chennai", "supplierLT": 21, "prodVol": 824, "mfgLT": 20, "mfgCost": 35.63, "inspection": "Fail", "defectRate": 4.17, "mode": "Air", "route": "Route A", "logisticsCost": 823.52}, {"sku": "SKU94", "skuSort": 94, "productType": "Cosmetics", "price": 3.04, "availability": 97, "unitsSold": 987, "revenue": 7888.36, "demographics": "Unknown", "stock": 77, "orderLT": 26, "orderQty": 72, "shipTime": 9, "carrier": "Carrier B", "shipCost": 6.94, "supplier": "Supplier 2", "location": "Delhi", "supplierLT": 12, "prodVol": 908, "mfgLT": 14, "mfgCost": 60.39, "inspection": "Pass", "defectRate": 1.46, "mode": "Rail", "route": "Route B", "logisticsCost": 846.67}, {"sku": "SKU95", "skuSort": 95, "productType": "Haircare", "price": 77.9, "availability": 65, "unitsSold": 672, "revenue": 7386.36, "demographics": "Unknown", "stock": 15, "orderLT": 14, "orderQty": 26, "shipTime": 9, "carrier": "Carrier B", "shipCost": 8.63, "supplier": "Supplier 4", "location": "Mumbai", "supplierLT": 18, "prodVol": 450, "mfgLT": 26, "mfgCost": 58.89, "inspection": "Pending", "defectRate": 1.21, "mode": "Air", "route": "Route A", "logisticsCost": 778.86}, {"sku": "SKU96", "skuSort": 96, "productType": "Cosmetics", "price": 24.42, "availability": 29, "unitsSold": 324, "revenue": 7698.42, "demographics": "Non-binary", "stock": 67, "orderLT": 2, "orderQty": 32, "shipTime": 3, "carrier": "Carrier C", "shipCost": 5.35, "supplier": "Supplier 3", "location": "Mumbai", "supplierLT": 28, "prodVol": 648, "mfgLT": 28, "mfgCost": 17.8, "inspection": "Pending", "defectRate": 3.87, "mode": "Road", "route": "Route A", "logisticsCost": 188.74}, {"sku": "SKU97", "skuSort": 97, "productType": "Haircare", "price": 3.53, "availability": 56, "unitsSold": 62, "revenue": 4370.92, "demographics": "Male", "stock": 46, "orderLT": 19, "orderQty": 4, "shipTime": 9, "carrier": "Carrier A", "shipCost": 7.9, "supplier": "Supplier 4", "location": "Mumbai", "supplierLT": 10, "prodVol": 535, "mfgLT": 13, "mfgCost": 65.77, "inspection": "Fail", "defectRate": 3.38, "mode": "Road", "route": "Route A", "logisticsCost": 540.13}, {"sku": "SKU98", "skuSort": 98, "productType": "Skincare", "price": 19.75, "availability": 43, "unitsSold": 913, "revenue": 8525.95, "demographics": "Female", "stock": 53, "orderLT": 1, "orderQty": 27, "shipTime": 7, "carrier": "Carrier B", "shipCost": 1.41, "supplier": "Supplier 5", "location": "Chennai", "supplierLT": 28, "prodVol": 581, "mfgLT": 9, "mfgCost": 5.6, "inspection": "Pending", "defectRate": 2.91, "mode": "Rail", "route": "Route A", "logisticsCost": 882.2}, {"sku": "SKU99", "skuSort": 99, "productType": "Haircare", "price": 68.52, "availability": 17, "unitsSold": 627, "revenue": 9185.19, "demographics": "Unknown", "stock": 55, "orderLT": 8, "orderQty": 59, "shipTime": 6, "carrier": "Carrier B", "shipCost": 1.31, "supplier": "Supplier 2", "location": "Chennai", "supplierLT": 29, "prodVol": 921, "mfgLT": 2, "mfgCost": 38.07, "inspection": "Fail", "defectRate": 0.35, "mode": "Rail", "route": "Route B", "logisticsCost": 210.74}];
+
+const PAGE_META = {
+  welcome: ["Welcome to Supply Chain Analytics", "Click any card button below to navigate directly to that section", false],
+  overview: ["Executive Overview", "High-level revenue, profitability, risk & bottleneck monitoring", true],
+  sales: ["Sales & Marketing", "Demand volume, pricing, customer demographics & category share", true],
+  costs: ["Costs & Profitability", "Manufacturing, shipping, logistics spend & supplier ROI", true],
+  operations: ["Operations & Lead Time", "Cycle times, production volume, carriers, transport modes & routes", true],
+  quality: ["Inventory & Quality Risk", "Stock alerts, defect rates, inspection status & Pareto 80/20", true],
+  report: ["Diagnostic & Action Report", "Executive Findings, Root Causes & Quantified Corrective Action Plan", false],
+  drillthrough: ["SKU Deep-Dive Details", "Drill-through operational, financial & quality profile for selected SKU", true]
+};
+
+const state = {
+  page: "welcome",
+  prevPage: "overview",
+  filters: { productType: "", location: "", supplier: "", inspection: "" },
+  crossFilter: null, // { key, value }
+  ovBookmark: "location", // "location" | "supplier"
+  selectedSKU: null
+};
+
+const charts = {};
+let ttChart = null;
+
+const fmt$ = (v) => "$" + Math.round(v).toLocaleString();
+const fmt$2 = (v) => "$" + v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtK = (v) => "$" + (v >= 1000 ? (v / 1000).toFixed(0) + "K" : Math.round(v));
+const fmtPct = (v, d = 1) => (v * 100).toFixed(d) + "%";
+const fmtNum = (v) => Math.round(v).toLocaleString();
+
+function populateSlicers() {
+  const fill = (id, key) => {
+    const sel = document.getElementById(id);
+    const vals = [...new Set(RAW_DATA.map(r => r[key]))].sort();
+    vals.forEach(v => {
+      const o = document.createElement("option");
+      o.value = v; o.textContent = v;
+      sel.appendChild(o);
+    });
+    sel.addEventListener("change", () => { state.filters[key] = sel.value; state.selectedSKU = null; renderAll(); });
+  };
+  fill("f-cat", "productType");
+  fill("f-loc", "location");
+  fill("f-sup", "supplier");
+  fill("f-insp", "inspection");
+  document.getElementById("btn-reset").addEventListener("click", () => {
+    state.filters = { productType: "", location: "", supplier: "", inspection: "" };
+    state.crossFilter = null;
+    state.selectedSKU = null;
+    ["f-cat","f-loc","f-sup","f-insp"].forEach(id => document.getElementById(id).value = "");
+    renderAll();
+  });
+}
+
+function getFilteredData(ignoreCross = false) {
+  return RAW_DATA.filter(r => {
+    if (state.filters.productType && r.productType !== state.filters.productType) return false;
+    if (state.filters.location && r.location !== state.filters.location) return false;
+    if (state.filters.supplier && r.supplier !== state.filters.supplier) return false;
+    if (state.filters.inspection && r.inspection !== state.filters.inspection) return false;
+    if (!ignoreCross && state.crossFilter && r[state.crossFilter.key] !== state.crossFilter.value) return false;
+    return true;
+  });
+}
+
+function calcMetrics(rows) {
+  const n = rows.length || 1;
+  const rev = rows.reduce((s, r) => s + r.revenue, 0);
+  const mfg = rows.reduce((s, r) => s + r.mfgCost, 0);
+  const ship = rows.reduce((s, r) => s + r.shipCost, 0);
+  const log = rows.reduce((s, r) => s + r.logisticsCost, 0);
+  const sc = mfg + ship + log;
+  const gp = rev - sc;
+  const units = rows.reduce((s, r) => s + r.unitsSold, 0);
+  const stock = rows.reduce((s, r) => s + r.stock, 0);
+  const orders = rows.reduce((s, r) => s + r.orderQty, 0);
+  const prodVol = rows.reduce((s, r) => s + r.prodVol, 0);
+  const avgPrice = rows.reduce((s, r) => s + r.price, 0) / n;
+  const supLT = rows.reduce((s, r) => s + r.supplierLT, 0) / n;
+  const mfgLT = rows.reduce((s, r) => s + r.mfgLT, 0) / n;
+  const shipT = rows.reduce((s, r) => s + r.shipTime, 0) / n;
+  const ordLT = rows.reduce((s, r) => s + r.orderLT, 0) / n;
+  const def = rows.reduce((s, r) => s + r.defectRate, 0) / n / 100;
+  const oos = rows.filter(r => r.stock === 0).length;
+  const low = rows.filter(r => r.stock > 0 && r.stock < 20).length;
+  const pass = rows.filter(r => r.inspection === "Pass").length;
+  const fail = rows.filter(r => r.inspection === "Fail").length;
+  const pend = rows.filter(r => r.inspection === "Pending").length;
+  const risk = rows.filter(r => r.stock === 0 || r.inspection === "Fail").reduce((s, r) => s + r.revenue, 0);
+  const maxLT = Math.max(supLT, mfgLT, shipT);
+  const bottleneck = maxLT === supLT ? `Supplier (${supLT.toFixed(1)}d)` : maxLT === mfgLT ? `Mfg (${mfgLT.toFixed(1)}d)` : `Shipping (${shipT.toFixed(1)}d)`;
+
+  const bySup = groupBy(rows, "supplier");
+  let topSup = "-"; let maxSupGP = -Infinity;
+  for (const [k, rs] of Object.entries(bySup)) {
+    const sgp = rs.reduce((s, r) => s + r.revenue - (r.mfgCost + r.shipCost + r.logisticsCost), 0);
+    if (sgp > maxSupGP) { maxSupGP = sgp; topSup = k; }
+  }
+
+  return {
+    n: rows.length, rev, mfg, ship, log, sc, gp, pm: rev ? gp / rev : 0,
+    roi: sc ? gp / sc : 0, units, avgPrice, rpsku: rev / n, cpu: units ? sc / units : 0,
+    supLT, mfgLT, shipT, ordLT, e2e: supLT + mfgLT + shipT, prodVol,
+    stock, orders, cov: orders ? stock / orders : 0, oos, low, def,
+    passRate: pass / n, fail, pend, risk, bottleneck, topSup
+  };
+}
+
+function groupBy(rows, key) {
+  return rows.reduce((acc, r) => {
+    (acc[r[key]] = acc[r[key]] || []).push(r);
+    return acc;
+  }, {});
+}
+
+function updateDynamicTitles() {
+  const parts = [];
+  if (state.filters.productType) parts.push(state.filters.productType);
+  if (state.filters.location) parts.push(state.filters.location);
+  if (state.filters.supplier) parts.push(state.filters.supplier);
+  if (state.filters.inspection) parts.push(state.filters.inspection);
+  if (state.crossFilter) parts.push(state.crossFilter.value);
+  const suffix = parts.length ? " • " + parts.join(" • ") : "";
+  document.querySelectorAll(".dyn-title").forEach(el => {
+    el.textContent = el.dataset.base + suffix;
+  });
+}
+
+/* Hover Report-Page Tooltip Chart */
+const ttEl = document.getElementById("hover-tooltip");
+function showHoverTooltip(evt, label, filterKey) {
+  const subset = getFilteredData(true).filter(r => r[filterKey] === label);
+  if (!subset.length) return;
+  const m = calcMetrics(subset);
+  document.getElementById("tt-title").textContent = `${label} (${subset.length} SKUs)`;
+  document.getElementById("tt-sub").textContent = `Margin: ${fmtPct(m.pm)} • Defect: ${fmtPct(m.def, 2)}`;
+
+  const ctx = document.getElementById("c-tt-mini").getContext("2d");
+  if (ttChart) ttChart.destroy();
+  ttChart = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: ["Revenue", "SC Cost", "Gross Profit"],
+      datasets: [{
+        data: [m.rev, m.sc, m.gp],
+        backgroundColor: ["#2563EB", "#DC2626", "#0D9488"],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      indexAxis: "y",
+      responsive: false,
+      animation: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { display: false }, y: { grid: { display: false } } }
+    }
+  });
+  ttEl.style.display = "block";
+  ttEl.style.left = Math.min(evt.clientX + 18, window.innerWidth - 340) + "px";
+  ttEl.style.top = Math.min(evt.clientY + 18, window.innerHeight - 230) + "px";
+}
+function hideHoverTooltip() { ttEl.style.display = "none"; }
+
+function makeOrUpdateChart(id, config, crossKey = null) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  if (charts[id]) charts[id].destroy();
+  if (crossKey) {
+    config.options = config.options || {};
+    config.options.onClick = (_, els) => {
+      if (!els.length) return;
+      const lbl = config.data.labels[els[0].index];
+      if (state.crossFilter && state.crossFilter.key === crossKey && state.crossFilter.value === lbl) {
+        state.crossFilter = null;
+      } else {
+        state.crossFilter = { key: crossKey, value: lbl };
+      }
+      renderAll();
+    };
+    config.options.onHover = (evt, els) => {
+      canvas.style.cursor = els.length ? "pointer" : "default";
+      if (els.length && evt.native) {
+        const lbl = config.data.labels[els[0].index];
+        showHoverTooltip(evt.native, lbl, crossKey);
+      } else {
+        hideHoverTooltip();
+      }
+    };
+    canvas.onmouseleave = hideHoverTooltip;
+  }
+  charts[id] = new Chart(canvas.getContext("2d"), config);
+}
+
+function renderBadge(status) {
+  const cls = status === "Pass" ? "pass" : status === "Fail" ? "fail" : "pending";
+  return `<span class="badge ${cls}">${status}</span>`;
+}
+
+function renderAll() {
+  const rows = getFilteredData(false);
+  const m = calcMetrics(rows);
+  const allRev = rows.reduce((s, r) => s + r.revenue, 0) || 1;
+  updateDynamicTitles();
+
+  // Overview KPIs
+  document.getElementById("ov-rev").textContent = fmtK(m.rev);
+  document.getElementById("ov-gp").textContent = fmtK(m.gp);
+  document.getElementById("ov-pm").textContent = fmtPct(m.pm);
+  document.getElementById("ov-risk").textContent = fmtK(m.risk);
+  document.getElementById("ov-bot").textContent = m.bottleneck;
+
+  // Overview Charts
+  const byCat = groupBy(rows, "productType");
+  const catLabels = Object.keys(byCat);
+  makeOrUpdateChart("c-ov-cat", {
+    type: "bar",
+    data: {
+      labels: catLabels,
+      datasets: [
+        { label: "Revenue", data: catLabels.map(k => calcMetrics(byCat[k]).rev), backgroundColor: "#2563EB", borderRadius: 6 },
+        { label: "SC Cost", data: catLabels.map(k => calcMetrics(byCat[k]).sc), backgroundColor: "#0D9488", borderRadius: 6 },
+        { label: "Gross Profit", data: catLabels.map(k => calcMetrics(byCat[k]).gp), backgroundColor: "#60A5FA", borderRadius: 6 },
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+  }, "productType");
+
+  const swKey = state.ovBookmark === "location" ? "location" : "supplier";
+  document.getElementById("ov-switch-title").dataset.base = state.ovBookmark === "location" ? "Revenue by Location" : "Gross Profit by Supplier";
+  updateDynamicTitles();
+  const bySw = groupBy(rows, swKey);
+  const swLabels = Object.keys(bySw).sort((a, b) => {
+    const va = state.ovBookmark === "location" ? calcMetrics(bySw[a]).rev : calcMetrics(bySw[a]).gp;
+    const vb = state.ovBookmark === "location" ? calcMetrics(bySw[b]).rev : calcMetrics(bySw[b]).gp;
+    return vb - va;
+  });
+  makeOrUpdateChart("c-ov-switch", {
+    type: "bar",
+    data: {
+      labels: swLabels,
+      datasets: [{
+        label: state.ovBookmark === "location" ? "Total Revenue" : "Gross Profit",
+        data: swLabels.map(k => state.ovBookmark === "location" ? calcMetrics(bySw[k]).rev : calcMetrics(bySw[k]).gp),
+        backgroundColor: state.ovBookmark === "location" ? "#2563EB" : "#0D9488",
+        borderRadius: 6
+      }]
+    },
+    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+  }, swKey);
+
+  const byDemo = groupBy(rows, "demographics");
+  const demoLabels = Object.keys(byDemo);
+  makeOrUpdateChart("c-ov-demo", {
+    type: "doughnut",
+    data: {
+      labels: demoLabels,
+      datasets: [{ data: demoLabels.map(k => calcMetrics(byDemo[k]).rev), backgroundColor: ["#2563EB", "#0D9488", "#60A5FA", "#94A3B8"] }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, cutout: "62%", plugins: { legend: { position: "right" } } }
+  }, "demographics");
+
+  // Overview Table + Drillthrough button
+  const dtBtn = document.getElementById("btn-dt");
+  if (state.selectedSKU) {
+    dtBtn.textContent = `Drill through to ${state.selectedSKU} →`;
+    dtBtn.classList.add("ready");
+    dtBtn.disabled = false;
+  } else {
+    dtBtn.textContent = "Select a SKU to Drill Through";
+    dtBtn.classList.remove("ready");
+    dtBtn.disabled = true;
+  }
+  const ovBody = document.querySelector("#tbl-ov tbody");
+  ovBody.innerHTML = [...rows].sort((a, b) => b.revenue - a.revenue).map(r => {
+    const sc = r.mfgCost + r.shipCost + r.logisticsCost;
+    const gp = r.revenue - sc;
+    const pm = r.revenue ? gp / r.revenue : 0;
+    const selCls = state.selectedSKU === r.sku ? "selected" : "";
+    return `<tr class="${selCls}" data-sku="${r.sku}">
+      <td data-value="${r.skuSort}">${r.sku}</td>
+      <td>${r.productType}</td>
+      <td data-value="${r.revenue}">${fmt$(r.revenue)}</td>
+      <td data-value="${gp}">${fmt$(gp)}</td>
+      <td data-value="${pm}">${fmtPct(pm)}</td>
+      <td data-value="${r.defectRate}">${r.defectRate.toFixed(2)}%</td>
+      <td>${renderBadge(r.inspection)}</td>
+    </tr>`;
+  }).join("");
+  ovBody.querySelectorAll("tr").forEach(tr => {
+    tr.addEventListener("click", () => {
+      state.selectedSKU = state.selectedSKU === tr.dataset.sku ? null : tr.dataset.sku;
+      renderAll();
+    });
+  });
+
+  // Sales & Marketing
+  document.getElementById("sm-rev").textContent = fmtK(m.rev);
+  document.getElementById("sm-units").textContent = fmtNum(m.units);
+  document.getElementById("sm-price").textContent = fmt$2(m.avgPrice);
+  document.getElementById("sm-skus").textContent = m.n;
+  document.getElementById("sm-rpsku").textContent = fmt$(m.rpsku);
+
+  makeOrUpdateChart("c-sm-cat", {
+    type: "bar",
+    data: { labels: catLabels, datasets: [{ label: "Units Sold", data: catLabels.map(k => calcMetrics(byCat[k]).units), backgroundColor: "#2563EB", borderRadius: 6 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+  }, "productType");
+  makeOrUpdateChart("c-sm-demo", {
+    type: "doughnut",
+    data: { labels: demoLabels, datasets: [{ data: demoLabels.map(k => calcMetrics(byDemo[k]).rev / allRev * 100), backgroundColor: ["#2563EB", "#0D9488", "#60A5FA", "#94A3B8"] }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: "62%", plugins: { legend: { position: "right" } } }
+  }, "demographics");
+  const byLoc = groupBy(rows, "location");
+  const locLabels = Object.keys(byLoc);
+  makeOrUpdateChart("c-sm-loc", {
+    type: "bar",
+    data: { labels: locLabels, datasets: [{ label: "Units Sold", data: locLabels.map(k => calcMetrics(byLoc[k]).units), backgroundColor: "#0D9488", borderRadius: 6 }] },
+    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+  }, "location");
+  document.querySelector("#tbl-sm tbody").innerHTML = [...rows].sort((a, b) => b.revenue - a.revenue).map(r => `<tr>
+    <td data-value="${r.skuSort}">${r.sku}</td><td>${r.productType}</td><td>${r.demographics}</td>
+    <td data-value="${r.price}">${fmt$2(r.price)}</td><td data-value="${r.unitsSold}">${fmtNum(r.unitsSold)}</td>
+    <td data-value="${r.revenue}">${fmt$(r.revenue)}</td><td data-value="${r.revenue/allRev}">${fmtPct(r.revenue/allRev)}</td>
+  </tr>`).join("");
+
+  // Costs & Profitability
+  document.getElementById("cp-sc").textContent = fmtK(m.sc);
+  document.getElementById("cp-mfg").textContent = fmt$(m.mfg);
+  document.getElementById("cp-ship").textContent = fmt$(m.ship);
+  document.getElementById("cp-log").textContent = fmtK(m.log);
+  document.getElementById("cp-roi").textContent = fmtPct(m.roi, 0);
+  document.getElementById("cp-topsup").textContent = m.topSup;
+  document.getElementById("cp-cpu").textContent = fmt$2(m.cpu);
+
+  const bySup = groupBy(rows, "supplier");
+  const supLabels = Object.keys(bySup).sort();
+  makeOrUpdateChart("c-cp-sup", {
+    type: "bar",
+    data: {
+      labels: supLabels,
+      datasets: [
+        { label: "Logistics Cost", data: supLabels.map(k => calcMetrics(bySup[k]).log), backgroundColor: "#2563EB", borderRadius: 4 },
+        { label: "Manufacturing Cost", data: supLabels.map(k => calcMetrics(bySup[k]).mfg), backgroundColor: "#0D9488", borderRadius: 4 },
+        { label: "Shipping Cost", data: supLabels.map(k => calcMetrics(bySup[k]).ship), backgroundColor: "#60A5FA", borderRadius: 4 }
+      ]
+    },
+    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } }, plugins: { legend: { position: "bottom" } } }
+  }, "supplier");
+
+  makeOrUpdateChart("c-cp-loc", {
+    type: "bar",
+    data: {
+      labels: locLabels,
+      datasets: [
+        { label: "Gross Profit", data: locLabels.map(k => calcMetrics(byLoc[k]).gp), backgroundColor: "#0D9488", borderRadius: 6 },
+        { label: "SC Cost", data: locLabels.map(k => calcMetrics(byLoc[k]).sc), backgroundColor: "#DC2626", borderRadius: 6 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+  }, "location");
+
+  document.querySelector("#tbl-cp tbody").innerHTML = supLabels.map(k => {
+    const sm = calcMetrics(bySup[k]);
+    return `<tr><td>${k}</td><td data-value="${sm.rev}">${fmt$(sm.rev)}</td><td data-value="${sm.sc}">${fmt$(sm.sc)}</td>
+      <td data-value="${sm.gp}">${fmt$(sm.gp)}</td><td data-value="${sm.pm}">${fmtPct(sm.pm)}</td>
+      <td data-value="${sm.roi}">${fmtPct(sm.roi, 0)}</td><td data-value="${sm.cpu}">${fmt$2(sm.cpu)}</td></tr>`;
+  }).join("");
+
+  // Operations & Lead Time
+  document.getElementById("op-e2e").textContent = m.e2e.toFixed(1) + " d";
+  document.getElementById("op-ord").textContent = m.ordLT.toFixed(1) + " d";
+  document.getElementById("op-sup").textContent = m.supLT.toFixed(1) + " d";
+  document.getElementById("op-mfg").textContent = m.mfgLT.toFixed(1) + " d";
+  document.getElementById("op-prod").textContent = fmtNum(m.prodVol);
+
+  makeOrUpdateChart("c-op-lt", {
+    type: "bar",
+    data: {
+      labels: supLabels,
+      datasets: [
+        { label: "Supplier LT", data: supLabels.map(k => +calcMetrics(bySup[k]).supLT.toFixed(1)), backgroundColor: "#2563EB" },
+        { label: "Mfg LT", data: supLabels.map(k => +calcMetrics(bySup[k]).mfgLT.toFixed(1)), backgroundColor: "#0D9488" },
+        { label: "Shipping Time", data: supLabels.map(k => +calcMetrics(bySup[k]).shipT.toFixed(1)), backgroundColor: "#60A5FA" }
+      ]
+    },
+    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } }, plugins: { legend: { position: "bottom" } } }
+  }, "supplier");
+
+  const byMode = groupBy(rows, "mode");
+  const modeLabels = Object.keys(byMode);
+  makeOrUpdateChart("c-op-mode", {
+    type: "bar",
+    data: { labels: modeLabels, datasets: [{ label: "Units Sold", data: modeLabels.map(k => calcMetrics(byMode[k]).units), backgroundColor: "#2563EB", borderRadius: 6 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+  }, "mode");
+
+  const byCar = groupBy(rows, "carrier");
+  const carLabels = Object.keys(byCar);
+  makeOrUpdateChart("c-op-car", {
+    type: "doughnut",
+    data: { labels: carLabels, datasets: [{ data: carLabels.map(k => calcMetrics(byCar[k]).ship), backgroundColor: ["#2563EB", "#0D9488", "#60A5FA"] }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: "62%", plugins: { legend: { position: "right" } } }
+  }, "carrier");
+
+  const byRoute = groupBy(rows, "route");
+  const rtRows = [];
+  for (const rt of Object.keys(byRoute).sort()) {
+    const sub = groupBy(byRoute[rt], "mode");
+    for (const md of Object.keys(sub)) {
+      const rm = calcMetrics(sub[md]);
+      rtRows.push(`<tr><td>${rt}</td><td>${md}</td><td data-value="${rm.units}">${fmtNum(rm.units)}</td>
+        <td data-value="${rm.log}">${fmt$(rm.log)}</td><td data-value="${rm.shipT}">${rm.shipT.toFixed(1)} d</td>
+        <td data-value="${rm.cpu}">${fmt$2(rm.cpu)}</td></tr>`);
+    }
+  }
+  document.querySelector("#tbl-op tbody").innerHTML = rtRows.join("");
+
+  // Inventory & Quality
+  document.getElementById("qa-oos").textContent = m.oos;
+  document.getElementById("qa-low").textContent = m.low;
+  document.getElementById("qa-cov").textContent = fmtPct(m.cov);
+  document.getElementById("qa-def").textContent = fmtPct(m.def, 2);
+  document.getElementById("qa-pass").textContent = fmtPct(m.passRate);
+
+  const catColors = { Skincare: "#2563EB", Haircare: "#0D9488", Cosmetics: "#D97706" };
+  makeOrUpdateChart("c-qa-scat", {
+    type: "bubble",
+    data: {
+      datasets: Object.keys(byCat).map(c => ({
+        label: c,
+        backgroundColor: (catColors[c] || "#64748B") + "99",
+        borderColor: catColors[c] || "#64748B",
+        data: byCat[c].map(r => ({ x: r.price, y: r.defectRate, r: Math.max(4, r.revenue / 750), sku: r.sku }))
+      }))
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { x: { title: { display: true, text: "Price ($)" } }, y: { title: { display: true, text: "Defect Rate (%)" } } }
+    }
+  });
+
+  makeOrUpdateChart("c-qa-sup", {
+    type: "bar",
+    data: {
+      labels: supLabels,
+      datasets: [
+        { label: "Failed", data: supLabels.map(k => calcMetrics(bySup[k]).fail), backgroundColor: "#DC2626", borderRadius: 4 },
+        { label: "Pending", data: supLabels.map(k => calcMetrics(bySup[k]).pend), backgroundColor: "#D97706", borderRadius: 4 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+  }, "supplier");
+
+  const byInsp = groupBy(rows, "inspection");
+  const inspLabels = Object.keys(byInsp);
+  const inspCols = { Pass: "#0D9488", Fail: "#DC2626", Pending: "#D97706" };
+  makeOrUpdateChart("c-qa-donut", {
+    type: "doughnut",
+    data: { labels: inspLabels, datasets: [{ data: inspLabels.map(k => byInsp[k].length), backgroundColor: inspLabels.map(k => inspCols[k] || "#64748B") }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: "62%", plugins: { legend: { position: "bottom" } } }
+  }, "inspection");
+
+  // Pareto Table
+  const sortedPareto = [...rows].sort((a, b) => b.revenue - a.revenue);
+  let cum = 0;
+  document.querySelector("#tbl-qa tbody").innerHTML = sortedPareto.map((r, idx) => {
+    cum += r.revenue;
+    const cpct = cum / allRev;
+    return `<tr><td data-value="${r.skuSort}">${r.sku}</td><td>${r.productType}</td><td>${r.supplier}</td>
+      <td data-value="${idx+1}">${idx + 1}</td><td data-value="${r.revenue}">${fmt$(r.revenue)}</td>
+      <td data-value="${cpct}">${fmtPct(cpct)}</td><td data-value="${r.defectRate}">${r.defectRate.toFixed(2)}%</td>
+      <td>${renderBadge(r.inspection)}</td><td data-value="${r.stock}">${r.stock}</td></tr>`;
+  }).join("");
+
+  // Actionable Report Table
+  document.querySelector("#tbl-rp tbody").innerHTML = [...RAW_DATA].sort((a, b) => b.revenue - a.revenue).map(r => `<tr>
+    <td data-value="${r.skuSort}">${r.sku}</td><td>${r.supplier}</td><td data-value="${r.revenue}">${fmt$(r.revenue)}</td>
+    <td data-value="${r.defectRate}">${r.defectRate.toFixed(2)}%</td><td>${renderBadge(r.inspection)}</td>
+  </tr>`).join("");
+}
+
+function renderDrillthrough(sku) {
+  const r = RAW_DATA.find(x => x.sku === sku);
+  if (!r) return;
+  const sc = r.mfgCost + r.shipCost + r.logisticsCost;
+  const gp = r.revenue - sc;
+  document.getElementById("dt-sku-title").textContent = `SKU Deep-Dive: ${r.sku} (${r.productType} • ${r.supplier})`;
+  document.getElementById("dt-rev").textContent = fmt$(r.revenue);
+  document.getElementById("dt-gp").textContent = fmt$(gp);
+  document.getElementById("dt-def").textContent = r.defectRate.toFixed(2) + "%";
+  document.getElementById("dt-roi").textContent = fmtPct(sc ? gp / sc : 0, 0);
+
+  makeOrUpdateChart("c-dt-cost", {
+    type: "bar",
+    data: {
+      labels: [r.sku],
+      datasets: [
+        { label: "Manufacturing", data: [r.mfgCost], backgroundColor: "#2563EB" },
+        { label: "Shipping", data: [r.shipCost], backgroundColor: "#0D9488" },
+        { label: "Logistics", data: [r.logisticsCost], backgroundColor: "#60A5FA" }
+      ]
+    },
+    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } }
+  });
+  makeOrUpdateChart("c-dt-lt", {
+    type: "bar",
+    data: {
+      labels: [r.sku],
+      datasets: [
+        { label: "Supplier LT", data: [r.supplierLT], backgroundColor: "#2563EB" },
+        { label: "Mfg LT", data: [r.mfgLT], backgroundColor: "#0D9488" },
+        { label: "Shipping Time", data: [r.shipTime], backgroundColor: "#60A5FA" }
+      ]
+    },
+    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } }
+  });
+  document.querySelector("#tbl-dt tbody").innerHTML = `<tr>
+    <td><strong>${r.sku}</strong></td><td>${r.productType}</td><td>${r.supplier}</td><td>${r.location}</td>
+    <td>${r.carrier}</td><td>${r.mode}</td><td>${r.route}</td><td>${renderBadge(r.inspection)}</td>
+    <td>${fmtNum(r.unitsSold)}</td><td>${r.stock}</td><td>${r.orderQty}</td>
+  </tr>`;
+}
+
+function goToPage(page) {
+  if (page !== "drillthrough") state.prevPage = state.page;
+  state.page = page;
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById("page-" + page).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    if (b.dataset.page === page) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  const [t, s, showSlicers] = PAGE_META[page];
+  document.getElementById("hdr-title").textContent = t;
+  document.getElementById("hdr-sub").textContent = s;
+  document.getElementById("slicers-bar").style.display = showSlicers ? "flex" : "none";
+  if (page === "drillthrough" && state.selectedSKU) renderDrillthrough(state.selectedSKU);
+  else renderAll();
+}
+
+// Wire Navigation & Bookmarks & Sortable Tables
+document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => goToPage(b.dataset.page)));
+document.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => goToPage(b.dataset.goto)));
+document.getElementById("bm-loc").addEventListener("click", () => {
+  state.ovBookmark = "location";
+  document.getElementById("bm-loc").classList.add("active");
+  document.getElementById("bm-sup").classList.remove("active");
+  renderAll();
+});
+document.getElementById("bm-sup").addEventListener("click", () => {
+  state.ovBookmark = "supplier";
+  document.getElementById("bm-sup").classList.add("active");
+  document.getElementById("bm-loc").classList.remove("active");
+  renderAll();
+});
+document.getElementById("btn-dt").addEventListener("click", () => {
+  if (state.selectedSKU) goToPage("drillthrough");
+});
+document.getElementById("btn-back").addEventListener("click", () => goToPage(state.prevPage || "overview"));
+
+// Sortable table headers
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+document.querySelectorAll("table").forEach(tbl => {
+  const thead = tbl.tHead;
+  if (!thead) return;
+  thead.querySelectorAll("th button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const th = btn.closest("th");
+      const dir = th.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
+      for (const h of thead.rows[0].cells) h.removeAttribute("aria-sort");
+      th.setAttribute("aria-sort", dir);
+      const tbody = tbl.tBodies[0];
+      const idx = th.cellIndex;
+      const type = th.dataset.type;
+      const factor = dir === "ascending" ? 1 : -1;
+      const sorted = [...tbody.rows].sort((a, b) => {
+        const va = a.cells[idx].dataset.value ?? a.cells[idx].textContent.trim();
+        const vb = b.cells[idx].dataset.value ?? b.cells[idx].textContent.trim();
+        return factor * (type === "number" ? Number(va) - Number(vb) : collator.compare(va, vb));
+      });
+      for (const row of sorted) tbody.appendChild(row);
+    });
+  });
+});
+
+populateSlicers();
+goToPage("welcome");
+</script>
+</body>
+</html>
